@@ -1,13 +1,83 @@
 ---
-import { href } from "../articles.mjs"
+import { href, titleFor } from "../articles.mjs"
+
 const { posts } = Astro.props
+const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? []))]
+  .sort((a, b) => a.localeCompare(b))
 ---
-<ul class="posts">
-  {posts.map(({ path, frontmatter }) => (
-    <li>
-      <a href={href(path)}>{frontmatter.title}</a>
-      {frontmatter.date && <div><time datetime={frontmatter.date}>{frontmatter.date}</time></div>}
-      {frontmatter.description && <p>{frontmatter.description}</p>}
-    </li>
-  ))}
-</ul>
+<post-filter>
+  <div class="feed-controls" data-controls hidden>
+    <label class="search-field">
+      <span>搜索文章</span>
+      <input type="search" placeholder="标题、摘要或标签" autocomplete="off" />
+    </label>
+    {tags.length > 0 && <div class="feed-tags" role="group" aria-label="筛选标签">
+      <button type="button" data-tag="" aria-pressed="true">全部</button>
+      {tags.map((tag) => <button type="button" data-tag={tag} aria-pressed="false">#{tag}</button>)}
+    </div>}
+    <p class="search-count" data-count role="status">{posts.length} 篇文章</p>
+  </div>
+  <ul class="posts">
+    {posts.map(({ path, frontmatter }) => {
+      const parent = path.split("/").slice(0, -1).join("/")
+      const tags = frontmatter.tags ?? []
+      return (
+        <li class="post-card" data-post data-tags={JSON.stringify(tags)}
+          data-search={[frontmatter.title, frontmatter.description, ...tags].filter(Boolean).join(" ")}>
+          {(parent || frontmatter.date) && <div class="post-context">
+            {parent && <a href={href(parent)}>{titleFor(parent)}</a>}
+            {frontmatter.date && <time datetime={frontmatter.date}>{frontmatter.date}</time>}
+          </div>}
+          <h2><a href={href(path)}>{frontmatter.title} <span aria-hidden="true">→</span></a></h2>
+          {frontmatter.description && <p>{frontmatter.description}</p>}
+          {tags.length > 0 && <ul class="post-tags" aria-label="文章标签">
+            {tags.map((tag) => <li class="meta-tag">#{tag}</li>)}
+          </ul>}
+        </li>
+      )
+    })}
+  </ul>
+  <p class="empty-state" data-empty hidden={posts.length > 0}>没有找到符合条件的文章。</p>
+</post-filter>
+
+<script>
+  class PostFilter extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLElement>("[data-controls]")!
+      const input = controls.querySelector("input")!
+      const buttons = [...controls.querySelectorAll<HTMLButtonElement>("[data-tag]")]
+      const count = controls.querySelector<HTMLElement>("[data-count]")!
+      const empty = this.querySelector<HTMLElement>("[data-empty]")!
+      const entries = Array.from(this.querySelectorAll<HTMLElement>("[data-post]"), (element) => ({
+        element,
+        text: element.dataset.search!.toLowerCase(),
+        tags: new Set<string>(JSON.parse(element.dataset.tags!)),
+      }))
+      let tag = ""
+
+      const update = () => {
+        const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+        let matches = 0
+        for (const entry of entries) {
+          const visible = (!tag || entry.tags.has(tag)) && terms.every((term) => entry.text.includes(term))
+          entry.element.hidden = !visible
+          if (visible) matches++
+        }
+        count.textContent = `${matches} 篇文章`
+        empty.hidden = matches > 0
+      }
+
+      const select = (value: string) => {
+        tag = value
+        for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.tag === tag))
+        update()
+      }
+      for (const button of buttons) button.addEventListener("click", () => select(button.dataset.tag!))
+      input.addEventListener("input", update)
+      const initialTag = new URLSearchParams(window.location.search).get("tag")
+      select(buttons.some((button) => button.dataset.tag === initialTag) ? initialTag! : "")
+      controls.hidden = entries.length === 0
+    }
+  }
+  customElements.define("post-filter", PostFilter)
+</script>

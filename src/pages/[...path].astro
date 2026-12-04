@@ -24,26 +24,34 @@ const headings = post?.getHeadings().filter(({ depth }) => depth >= 2 && depth <
 const parents = path.split("/").slice(0, -1)
 ---
 <Site title={title} description={post?.frontmatter.description} headings={headings}>
-  <nav class="crumbs" aria-label="面包屑">
-    <a href={href("blog")}>Blog</a>
-    {parents.map((_, i) => {
-      const category = parents.slice(0, i + 1).join("/")
-      return <><span aria-hidden="true">/</span><a href={href(category)}>{titleFor(category)}</a></>
-    })}
-  </nav>
-  <header class:list={["page-heading", { "article-heading": post }]}>
-    <h1>{title}</h1>
-    {post?.frontmatter.description && <p>{post.frontmatter.description}</p>}
-    {post && <div class="meta">
-      {post.frontmatter.date && <time datetime={post.frontmatter.date}>{post.frontmatter.date}</time>}
-      {post.frontmatter.tags?.map((tag) => <span class="meta-tag">#{tag}</span>)}
-    </div>}
-  </header>
-  {post ? (
-    <article>
-      <Content />
-    </article>
-  ) : (
-    <PostList posts={posts.filter((entry) => entry.path.startsWith(path + "/"))} />
-  )}
+  <div class:list={{ "article-surface": post }}>
+    <nav class="crumbs" aria-label="面包屑">
+      <a href={href("blog")}>Blog</a>
+      {parents.map((_, i) => {
+        const category = parents.slice(0, i + 1).join("/")
+        return <><span aria-hidden="true">/</span><a href={href(category)}>{titleFor(category)}</a></>
+      })}
+    </nav>
+    <header class:list={["page-heading", { "article-heading": post }]}>
+      <h1>{title}</h1>
+      {post?.frontmatter.description && <p>{post.frontmatter.description}</p>}
+      {post && <div class="meta">
+        {post.frontmatter.date && <time datetime={post.frontmatter.date}>{post.frontmatter.date}</time>}
+        {post.frontmatter.tags?.map((tag) => (
+          <a class="meta-tag" href={href("blog") + "?tag=" + encodeURIComponent(tag)}>#{tag}</a>
+        ))}
+      </div>}
+    </header>
+    {post ? (
+      <>
+        <article><Content /></article>
+        <nav class="article-footer" aria-label="阅读导航">
+          <a href={href("blog")}>← 返回文章列表</a>
+          <a href="#top">↑ 回到顶部</a>
+        </nav>
+      </>
+    ) : (
+      <PostList posts={posts.filter((entry) => entry.path.startsWith(path + "/"))} />
+    )}
+  </div>
 </Site>

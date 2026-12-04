@@ -2,16 +2,12 @@
 import config from "../../blog.config.json" with { type: "json" }
 import Site from "../layouts/Site.astro"
 import PostList from "../components/PostList.astro"
-import { href, posts } from "../articles.mjs"
+import { posts } from "../articles.mjs"
 ---
 <Site title={config.title}>
-  <div class="home-intro">
+  <header class="home-intro">
     <h1>{config.title}</h1>
-    <p>整理系统设计、源码阅读与工程实践中的笔记和思考。</p>
-    <a class="browse-link" href={href("blog")}>浏览文章 <span aria-hidden="true">→</span></a>
-  </div>
-  <section class="home-posts" aria-labelledby="recent">
-    <h2 id="recent">最近文章</h2>
-    <PostList posts={posts.slice(0, 5)} />
-  </section>
+    <p>系统设计、源码阅读与工程实践。</p>
+  </header>
+  <PostList posts={posts} />
 </Site>

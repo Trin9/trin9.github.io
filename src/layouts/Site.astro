@@ -16,7 +16,7 @@ const isHome = Astro.url.pathname === href()
     {description && <meta name="description" content={description} />}
     <title>{title === config.title ? title : `${title} · ${config.title}`}</title>
   </head>
-  <body>
+  <body id="top">
     <a class="skip-link" href="#main">跳到正文</a>
     <header class="masthead">
       <div class="frame header-inner">

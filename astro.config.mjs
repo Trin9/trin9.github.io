@@ -6,4 +6,5 @@ export default defineConfig({
   site: url.origin,
   base: url.pathname,
   trailingSlash: "always",
+  markdown: { shikiConfig: { theme: "github-light" } },
 })
