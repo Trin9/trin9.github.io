@@ -1,0 +1,8 @@
+{
+  "title": "技术笔记",
+  "site": "https://example.invalid/obsidian-tech-blog/",
+  "sections": {
+    "vllm": "vLLM",
+    "vllm/scheduler": "调度器"
+  }
+}

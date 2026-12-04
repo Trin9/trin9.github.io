@@ -1,0 +1,10 @@
+---
+import config from "../../blog.config.json" with { type: "json" }
+import Site from "../layouts/Site.astro"
+import PostList from "../components/PostList.astro"
+import { posts } from "../articles.mjs"
+---
+<Site title={config.title}>
+  <h1>{config.title}</h1>
+  <PostList posts={posts} />
+</Site>

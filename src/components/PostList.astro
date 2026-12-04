@@ -1,0 +1,13 @@
+---
+import { href } from "../articles.mjs"
+const { posts } = Astro.props
+---
+<ul class="posts">
+  {posts.map(({ path, frontmatter }) => (
+    <li>
+      <a href={href(path)}>{frontmatter.title}</a>
+      {frontmatter.date && <div><time datetime={frontmatter.date}>{frontmatter.date}</time></div>}
+      {frontmatter.description && <p>{frontmatter.description}</p>}
+    </li>
+  ))}
+</ul>

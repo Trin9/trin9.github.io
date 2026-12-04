@@ -1,0 +1,55 @@
+---
+import config from "../../blog.config.json" with { type: "json" }
+import { href, sections, titleFor } from "../articles.mjs"
+
+const { title, description } = Astro.props
+const primarySections = sections.filter((path) => !path.includes("/"))
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {description && <meta name="description" content={description} />}
+    <title>{title === config.title ? title : `${title} · ${config.title}`}</title>
+  </head>
+  <body>
+    <header class="frame">
+      <a class="brand" href={href()}>{config.title}</a>
+      <nav aria-label="主导航">
+        {primarySections.map((path) => <a href={href(path)}>{titleFor(path)}</a>)}
+      </nav>
+    </header>
+    <main class="frame"><slot /></main>
+  </body>
+</html>
+
+<style is:global>
+  :root { color-scheme: light dark; --ink: light-dark(#192d29, #e3ebe8); --paper: light-dark(#fbfcf9, #151e1c); --line: light-dark(#d4dfd7, #364741); --accent: light-dark(#23654d, #a0d5bb); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.8 system-ui, "Microsoft YaHei", sans-serif; }
+  .frame { width: min(100% - 2.5rem, 53rem); margin-inline: auto; }
+  header.frame { display: flex; align-items: baseline; gap: 2rem; padding-block: 1rem; border-bottom: 1px solid var(--line); }
+  header nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .brand { font-weight: 750; color: var(--ink); }
+  main { padding-block: clamp(1.5rem, 5vw, 3rem) 5rem; }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  h1, h2, h3 { line-height: 1.35; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); letter-spacing: -.03em; text-wrap: balance; margin-block: .4em; }
+  article h2 { margin-top: 2.25rem; }
+  .meta { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .crumbs { font-size: .875rem; }
+  .posts, .categories { list-style: none; padding: 0; }
+  .posts li, .categories li { padding-block: .9rem; border-bottom: 1px solid var(--line); }
+  .posts a { font-size: 1.125rem; font-weight: 650; }
+  .posts p { margin-block: .25rem 0; }
+  pre { overflow: auto; padding: 1rem; border-radius: .45rem; }
+  :not(pre) > code { overflow-wrap: anywhere; }
+  article img { max-width: 100%; height: auto; }
+  figure { margin: 1.5rem 0; }
+  figure img { display: block; }
+  figcaption { font-size: .875rem; margin-top: .4rem; }
+  details { padding: .65rem .9rem; border: 1px solid var(--line); border-radius: .45rem; margin: 1rem 0; }
+  summary { cursor: pointer; }
+  hr { border: 0; border-top: 1px solid var(--line); }
+</style>
