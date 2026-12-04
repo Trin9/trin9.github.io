@@ -1,8 +1,9 @@
 {
   "title": "技术笔记",
-  "site": "https://example.invalid/obsidian-tech-blog/",
+  "site": "https://trin9.github.io/obsidian-tech-blog/",
   "sections": {
     "vllm": "vLLM",
     "vllm/scheduler": "调度器"
-  }
+  },
+  "repository": "https://github.com/Trin9/obsidian-tech-blog"
 }
