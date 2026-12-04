@@ -1,5 +1,6 @@
 ---
 import { href, publicationDate, titleFor } from "../articles.mjs"
+import CategoryNav from "./CategoryNav.astro"
 
 const { posts, title } = Astro.props
 const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? []))]
@@ -17,7 +18,11 @@ const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? 
     </div>}
   </div>
   <header class="feed-heading">
-    <h1>{title}</h1>
+    <h1 class="visually-hidden">{title}</h1>
+    <details class="topic-switch">
+      <summary>{title}</summary>
+      <div class="topic-menu"><CategoryNav label="切换专题" /></div>
+    </details>
     <p class="search-count" data-count role="status">{posts.length} 篇文章</p>
   </header>
   <ul class="posts">
@@ -47,6 +52,16 @@ const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? 
     connectedCallback() {
       const controls = this.querySelector<HTMLElement>("[data-controls]")!
       const input = controls.querySelector("input")!
+      const topicSwitch = this.querySelector("details")!
+      document.addEventListener("click", (event) => {
+        if (!event.composedPath().includes(topicSwitch)) topicSwitch.open = false
+      })
+      topicSwitch.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && topicSwitch.open) {
+          topicSwitch.open = false
+          topicSwitch.querySelector("summary")?.focus()
+        }
+      })
       const buttons = [...controls.querySelectorAll<HTMLButtonElement>("[data-tag]")]
       const count = this.querySelector<HTMLElement>("[data-count]")!
       const empty = this.querySelector<HTMLElement>("[data-empty]")!

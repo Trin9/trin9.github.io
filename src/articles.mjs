@@ -5,9 +5,15 @@ export const posts = Object.entries(import.meta.glob("./articles/**/*.md", { eag
   .sort((a, b) => publicationDate(b.frontmatter.date).localeCompare(publicationDate(a.frontmatter.date))
     || a.frontmatter.title.localeCompare(b.frontmatter.title))
 
-export const sections = [...new Set(posts.flatMap(({ path }) =>
-  path.split("/").slice(0, -1).map((_, i, segments) => segments.slice(0, i + 1).join("/"))
-))].sort()
+export const sectionCounts = new Map()
+for (const { path } of posts) {
+  const parts = path.split("/")
+  for (let depth = 1; depth < parts.length; depth++) {
+    const section = parts.slice(0, depth).join("/")
+    sectionCounts.set(section, (sectionCounts.get(section) ?? 0) + 1)
+  }
+}
+export const sections = [...sectionCounts.keys()].sort()
 
 export function publicationDate(value) {
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? "" : value.toISOString().slice(0, 10)

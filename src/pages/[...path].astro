@@ -25,7 +25,10 @@ const date = publicationDate(post?.frontmatter.date)
 const headings = post?.getHeadings().filter(({ depth }) => depth >= 2 && depth <= 3) ?? []
 const parent = path.split("/").slice(0, -1).join("/")
 ---
-<Site title={title} description={post?.frontmatter.description} feed={!post}>
+<Site title={title} description={post?.frontmatter.description} feed={!post} hasArticleNav={headings.length > 0}>
+  <Fragment slot="article-nav">
+    {headings.length > 0 && <ArticleContents headings={headings} />}
+  </Fragment>
   {post ? (
     <article class="article-panel">
       <header class="article-heading">
@@ -38,10 +41,6 @@ const parent = path.split("/").slice(0, -1).join("/")
           ))}
         </ul>}
       </header>
-      {headings.length > 0 && <details class="article-contents">
-        <summary>文章目录</summary>
-        <ArticleContents headings={headings} />
-      </details>}
       <div class="prose"><Content /></div>
       <nav class="article-footer" aria-label="阅读导航">
         <a href={href()}>← 返回文章列表</a>

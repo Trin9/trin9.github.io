@@ -5,7 +5,7 @@ import BlogSidebar from "../components/BlogSidebar.astro"
 import CategoryNav from "../components/CategoryNav.astro"
 import "../styles/site.css"
 
-const { title, description, feed = false } = Astro.props
+const { title, description, feed = false, hasArticleNav = false } = Astro.props
 ---
 <!doctype html>
 <html lang="zh-CN" data-theme="dark">
@@ -37,12 +37,12 @@ const { title, description, feed = false } = Astro.props
     {feed ? (
       <div class="frame feed-grid">
         <aside class="category-aside">
-          <h2 class="sidebar-heading">Categories</h2>
+          <h2 class="sidebar-heading">专题</h2>
           <CategoryNav />
         </aside>
         <main id="main" tabindex="-1" class="feed-main">
           <details class="compact-categories">
-            <summary>Categories</summary>
+            <summary>专题</summary>
             <CategoryNav />
           </details>
           <slot />
@@ -50,7 +50,10 @@ const { title, description, feed = false } = Astro.props
         <BlogSidebar />
       </div>
     ) : (
-      <main id="main" tabindex="-1" class="reading-frame"><slot /></main>
+      <div class:list={["reading-frame", { "with-article-nav": hasArticleNav }]}>
+        <main id="main" tabindex="-1"><slot /></main>
+        {hasArticleNav && <slot name="article-nav" />}
+      </div>
     )}
     <script>
       const button = document.querySelector<HTMLButtonElement>(".theme-toggle")!
