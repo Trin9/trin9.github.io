@@ -1,0 +1,12 @@
+---
+const { headings } = Astro.props
+---
+<nav aria-label="文章目录">
+  <ul class="section-links toc-links">
+    {headings.map(({ depth, slug, text }) => (
+      <li class:list={{ subsection: depth > 2 }}>
+        <a href={`#${encodeURIComponent(slug)}`}>{text}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

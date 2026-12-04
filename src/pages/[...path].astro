@@ -5,8 +5,11 @@ import { href, posts, sections, titleFor } from "../articles.mjs"
 
 export function getStaticPaths() {
   const sectionPaths = new Set(sections)
-  const conflict = posts.find(({ path }) => sectionPaths.has(path))
-  if (conflict) throw new Error("文章和分类占用了同一个地址：" + conflict.path)
+  const conflict = posts.find(({ path }) => sectionPaths.has(path) || path === "blog")
+  if (conflict || sectionPaths.has("blog")) {
+    throw new Error("文章、分类或归档占用了同一个地址：" + (conflict?.path ?? "blog"))
+  }
+
   return [
     ...sections.map((path) => ({ params: { path }, props: { post: null } })),
     ...posts.map((post) => ({ params: { path: post.path }, props: { post } })),
@@ -17,36 +20,30 @@ const { path } = Astro.params
 const { post } = Astro.props
 const title = post?.frontmatter.title ?? titleFor(path)
 const Content = post?.Content
+const headings = post?.getHeadings().filter(({ depth }) => depth >= 2 && depth <= 3)
 const parents = path.split("/").slice(0, -1)
-const children = sections.filter((section) => section.startsWith(path + "/") &&
-  !section.slice(path.length + 1).includes("/"))
 ---
-<Site title={title} description={post?.frontmatter.description}>
+<Site title={title} description={post?.frontmatter.description} headings={headings}>
   <nav class="crumbs" aria-label="面包屑">
-    <a href={href()}>首页</a>
+    <a href={href("blog")}>Blog</a>
     {parents.map((_, i) => {
       const category = parents.slice(0, i + 1).join("/")
       return <><span aria-hidden="true">/</span><a href={href(category)}>{titleFor(category)}</a></>
     })}
   </nav>
-  <div class:list={["page-heading", { "article-heading": post }]}>
+  <header class:list={["page-heading", { "article-heading": post }]}>
     <h1>{title}</h1>
     {post?.frontmatter.description && <p>{post.frontmatter.description}</p>}
     {post && <div class="meta">
-        {post.frontmatter.date && <time datetime={post.frontmatter.date}>{post.frontmatter.date}</time>}
-        {post.frontmatter.tags?.map((tag) => <span class="meta-tag">#{tag}</span>)}
+      {post.frontmatter.date && <time datetime={post.frontmatter.date}>{post.frontmatter.date}</time>}
+      {post.frontmatter.tags?.map((tag) => <span class="meta-tag">#{tag}</span>)}
     </div>}
-  </div>
+  </header>
   {post ? (
     <article>
       <Content />
     </article>
   ) : (
-    <>
-      {children.length > 0 && <ul class="categories">
-        {children.map((section) => <li><a href={href(section)}>{titleFor(section)}</a></li>)}
-      </ul>}
-      <PostList posts={posts.filter((entry) => entry.path.startsWith(path + "/"))} />
-    </>
+    <PostList posts={posts.filter((entry) => entry.path.startsWith(path + "/"))} />
   )}
 </Site>

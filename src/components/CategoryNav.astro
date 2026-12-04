@@ -1,0 +1,19 @@
+---
+import { href, sections, titleFor } from "../articles.mjs"
+
+const current = Astro.url.pathname
+---
+<nav aria-label="博客分类">
+  <ul class="section-links">
+    <li><a href={href("blog")} aria-current={current === href("blog") ? "page" : undefined}>全部文章</a></li>
+    {sections.map((section) => {
+      const url = href(section)
+      const depth = section.split("/").length - 1
+      return <li style={`--depth: ${depth}`}>
+        <a href={url} class:list={{ active: current.startsWith(url) }} aria-current={current === url ? "page" : undefined}>
+          {titleFor(section)}
+        </a>
+      </li>
+    })}
+  </ul>
+</nav>
