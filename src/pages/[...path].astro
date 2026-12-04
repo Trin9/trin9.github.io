@@ -26,16 +26,19 @@ const children = sections.filter((section) => section.startsWith(path + "/") &&
     <a href={href()}>首页</a>
     {parents.map((_, i) => {
       const category = parents.slice(0, i + 1).join("/")
-      return <> / <a href={href(category)}>{titleFor(category)}</a></>
+      return <><span aria-hidden="true">/</span><a href={href(category)}>{titleFor(category)}</a></>
     })}
   </nav>
-  <h1>{title}</h1>
+  <div class:list={["page-heading", { "article-heading": post }]}>
+    <h1>{title}</h1>
+    {post?.frontmatter.description && <p>{post.frontmatter.description}</p>}
+    {post && <div class="meta">
+        {post.frontmatter.date && <time datetime={post.frontmatter.date}>{post.frontmatter.date}</time>}
+        {post.frontmatter.tags?.map((tag) => <span class="meta-tag">#{tag}</span>)}
+    </div>}
+  </div>
   {post ? (
     <article>
-      <div class="meta">
-        {post.frontmatter.date && <time datetime={post.frontmatter.date}>{post.frontmatter.date}</time>}
-        {post.frontmatter.tags?.map((tag) => <span>#{tag}</span>)}
-      </div>
       <Content />
     </article>
   ) : (
