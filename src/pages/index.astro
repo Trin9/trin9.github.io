@@ -4,10 +4,6 @@ import Site from "../layouts/Site.astro"
 import PostList from "../components/PostList.astro"
 import { posts } from "../articles.mjs"
 ---
-<Site title={config.title}>
-  <header class="home-intro">
-    <h1>{config.title}</h1>
-    <p>系统设计、源码阅读与工程实践。</p>
-  </header>
-  <PostList posts={posts} />
+<Site title={config.title} feed>
+  <PostList posts={posts} title="All Posts" />
 </Site>

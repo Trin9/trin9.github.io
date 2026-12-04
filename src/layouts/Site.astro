@@ -1,57 +1,72 @@
 ---
 import config from "../../blog.config.json" with { type: "json" }
 import { href } from "../articles.mjs"
-import ArticleContents from "../components/ArticleContents.astro"
+import BlogSidebar from "../components/BlogSidebar.astro"
 import CategoryNav from "../components/CategoryNav.astro"
 import "../styles/site.css"
 
-const { title, description, headings = [] } = Astro.props
-const isHome = Astro.url.pathname === href()
+const { title, description, feed = false } = Astro.props
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {description && <meta name="description" content={description} />}
     <title>{title === config.title ? title : `${title} · ${config.title}`}</title>
+    <script is:inline>
+      try {
+        if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light"
+      } catch {}
+    </script>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">跳到正文</a>
     <header class="masthead">
       <div class="frame header-inner">
         <a class="brand" href={href()}>{config.title}</a>
-        <nav class="site-tabs" aria-label="主导航">
-          <a href={href()} aria-current={isHome ? "page" : undefined}>Home</a>
-          <a href={href("blog")} aria-current={isHome ? undefined : Astro.url.pathname === href("blog") ? "page" : "location"}>Blog</a>
+        <nav class="site-nav" aria-label="主导航">
+          <button class="theme-toggle" type="button" aria-label="浅色主题" aria-pressed="false" hidden>
+            <span class="moon" aria-hidden="true">☾</span>
+            <span class="sun" aria-hidden="true">☀</span>
+          </button>
+          <a href={href("about")} aria-current={Astro.url.pathname === href("about") ? "page" : undefined}>About</a>
         </nav>
-        {config.repository && <a class="repo-link" href={config.repository}>GitHub ↗</a>}
       </div>
     </header>
-    <div class:list={["frame", "site-grid", { "has-toc": headings.length }]}>
-      <aside class="sidebar sidebar-categories">
-        <p class="sidebar-heading">博客分类</p>
-        <CategoryNav />
-      </aside>
-      <main id="main" class="reading">
-        <details class="compact-nav compact-categories">
-          <summary>博客分类</summary>
+    {feed ? (
+      <div class="frame feed-grid">
+        <aside class="category-aside">
+          <h2 class="sidebar-heading">Categories</h2>
           <CategoryNav />
-        </details>
-        {headings.length > 0 && (
-          <details class="compact-nav compact-contents">
-            <summary>文章目录</summary>
-            <ArticleContents headings={headings} />
-          </details>
-        )}
-        <slot />
-      </main>
-      {headings.length > 0 && (
-        <aside class="sidebar sidebar-contents">
-          <p class="sidebar-heading">文章目录</p>
-          <ArticleContents headings={headings} />
         </aside>
-      )}
-    </div>
+        <main id="main" tabindex="-1" class="feed-main">
+          <details class="compact-categories">
+            <summary>Categories</summary>
+            <CategoryNav />
+          </details>
+          <slot />
+        </main>
+        <BlogSidebar />
+      </div>
+    ) : (
+      <main id="main" tabindex="-1" class="reading-frame"><slot /></main>
+    )}
+    <script>
+      const button = document.querySelector<HTMLButtonElement>(".theme-toggle")!
+      const root = document.documentElement
+      function syncTheme() {
+        const light = root.dataset.theme === "light"
+        button.setAttribute("aria-pressed", String(light))
+        button.title = light ? "切换至深色背景" : "切换至浅色背景"
+      }
+      button.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light"
+        try { localStorage.setItem("theme", root.dataset.theme) } catch {}
+        syncTheme()
+      })
+      syncTheme()
+      button.hidden = false
+    </script>
   </body>
 </html>

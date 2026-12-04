@@ -5,7 +5,7 @@ const current = Astro.url.pathname
 ---
 <nav aria-label="博客分类">
   <ul class="section-links">
-    <li><a href={href("blog")} aria-current={current === href("blog") ? "page" : undefined}>全部文章</a></li>
+    <li><a href={href()} aria-current={[href(), href("blog")].includes(current) ? "page" : undefined}>全部文章</a></li>
     {sections.map((section) => {
       const url = href(section)
       const depth = section.split("/").length - 1

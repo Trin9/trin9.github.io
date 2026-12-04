@@ -1,14 +1,15 @@
 ---
 import Site from "../layouts/Site.astro"
 import PostList from "../components/PostList.astro"
-import { href, posts, sections, titleFor } from "../articles.mjs"
+import ArticleContents from "../components/ArticleContents.astro"
+import { href, posts, publicationDate, sections, titleFor } from "../articles.mjs"
 
 export function getStaticPaths() {
   const sectionPaths = new Set(sections)
-  const conflict = posts.find(({ path }) => sectionPaths.has(path) || path === "blog")
-  if (conflict || sectionPaths.has("blog")) {
-    throw new Error("文章、分类或归档占用了同一个地址：" + (conflict?.path ?? "blog"))
-  }
+  const reserved = ["about", "blog"]
+  const conflict = posts.find(({ path }) => sectionPaths.has(path) || reserved.includes(path))?.path
+    ?? reserved.find((path) => sectionPaths.has(path))
+  if (conflict) throw new Error("文章、分类或站点页面占用了同一个地址：" + conflict)
 
   return [
     ...sections.map((path) => ({ params: { path }, props: { post: null } })),
@@ -20,38 +21,34 @@ const { path } = Astro.params
 const { post } = Astro.props
 const title = post?.frontmatter.title ?? titleFor(path)
 const Content = post?.Content
-const headings = post?.getHeadings().filter(({ depth }) => depth >= 2 && depth <= 3)
-const parents = path.split("/").slice(0, -1)
+const date = publicationDate(post?.frontmatter.date)
+const headings = post?.getHeadings().filter(({ depth }) => depth >= 2 && depth <= 3) ?? []
+const parent = path.split("/").slice(0, -1).join("/")
 ---
-<Site title={title} description={post?.frontmatter.description} headings={headings}>
-  <div class:list={{ "article-surface": post }}>
-    <nav class="crumbs" aria-label="面包屑">
-      <a href={href("blog")}>Blog</a>
-      {parents.map((_, i) => {
-        const category = parents.slice(0, i + 1).join("/")
-        return <><span aria-hidden="true">/</span><a href={href(category)}>{titleFor(category)}</a></>
-      })}
-    </nav>
-    <header class:list={["page-heading", { "article-heading": post }]}>
-      <h1>{title}</h1>
-      {post?.frontmatter.description && <p>{post.frontmatter.description}</p>}
-      {post && <div class="meta">
-        {post.frontmatter.date && <time datetime={post.frontmatter.date}>{post.frontmatter.date}</time>}
-        {post.frontmatter.tags?.map((tag) => (
-          <a class="meta-tag" href={href("blog") + "?tag=" + encodeURIComponent(tag)}>#{tag}</a>
-        ))}
-      </div>}
-    </header>
-    {post ? (
-      <>
-        <article><Content /></article>
-        <nav class="article-footer" aria-label="阅读导航">
-          <a href={href("blog")}>← 返回文章列表</a>
-          <a href="#top">↑ 回到顶部</a>
-        </nav>
-      </>
-    ) : (
-      <PostList posts={posts.filter((entry) => entry.path.startsWith(path + "/"))} />
-    )}
-  </div>
+<Site title={title} description={post?.frontmatter.description} feed={!post}>
+  {post ? (
+    <article class="article-panel">
+      <header class="article-heading">
+        {parent && <a class="post-type" href={href(parent)}>{titleFor(parent)}</a>}
+        <h1>{title}</h1>
+        {date && <time class="post-date" datetime={date}>{date}</time>}
+        {post.frontmatter.tags?.length > 0 && <ul class="post-tags" aria-label="文章标签">
+          {post.frontmatter.tags.map((tag) => (
+            <li><a class="meta-tag" href={href() + "?tag=" + encodeURIComponent(tag)}>#{tag}</a></li>
+          ))}
+        </ul>}
+      </header>
+      {headings.length > 0 && <details class="article-contents">
+        <summary>文章目录</summary>
+        <ArticleContents headings={headings} />
+      </details>}
+      <div class="prose"><Content /></div>
+      <nav class="article-footer" aria-label="阅读导航">
+        <a href={href()}>← 返回文章列表</a>
+        <a href="#top">↑ 回到顶部</a>
+      </nav>
+    </article>
+  ) : (
+    <PostList title={title} posts={posts.filter((entry) => entry.path.startsWith(path + "/"))} />
+  )}
 </Site>

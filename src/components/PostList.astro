@@ -1,7 +1,7 @@
 ---
-import { href, titleFor } from "../articles.mjs"
+import { href, publicationDate, titleFor } from "../articles.mjs"
 
-const { posts } = Astro.props
+const { posts, title } = Astro.props
 const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? []))]
   .sort((a, b) => a.localeCompare(b))
 ---
@@ -15,23 +15,25 @@ const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? 
       <button type="button" data-tag="" aria-pressed="true">全部</button>
       {tags.map((tag) => <button type="button" data-tag={tag} aria-pressed="false">#{tag}</button>)}
     </div>}
-    <p class="search-count" data-count role="status">{posts.length} 篇文章</p>
   </div>
+  <header class="feed-heading">
+    <h1>{title}</h1>
+    <p class="search-count" data-count role="status">{posts.length} 篇文章</p>
+  </header>
   <ul class="posts">
     {posts.map(({ path, frontmatter }) => {
       const parent = path.split("/").slice(0, -1).join("/")
       const tags = frontmatter.tags ?? []
+      const date = publicationDate(frontmatter.date)
       return (
         <li class="post-card" data-post data-tags={JSON.stringify(tags)}
           data-search={[frontmatter.title, frontmatter.description, ...tags].filter(Boolean).join(" ")}>
-          {(parent || frontmatter.date) && <div class="post-context">
-            {parent && <a href={href(parent)}>{titleFor(parent)}</a>}
-            {frontmatter.date && <time datetime={frontmatter.date}>{frontmatter.date}</time>}
-          </div>}
-          <h2><a href={href(path)}>{frontmatter.title} <span aria-hidden="true">→</span></a></h2>
+          {parent && <a class="post-type" href={href(parent)}>{titleFor(parent)}</a>}
+          <h2><a href={href(path)}>{frontmatter.title}</a></h2>
+          {date && <time class="post-date" datetime={date}>{date}</time>}
           {frontmatter.description && <p>{frontmatter.description}</p>}
           {tags.length > 0 && <ul class="post-tags" aria-label="文章标签">
-            {tags.map((tag) => <li class="meta-tag">#{tag}</li>)}
+            {tags.map((tag) => <li><a class="meta-tag" href={href() + "?tag=" + encodeURIComponent(tag)}>#{tag}</a></li>)}
           </ul>}
         </li>
       )
@@ -46,7 +48,7 @@ const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? 
       const controls = this.querySelector<HTMLElement>("[data-controls]")!
       const input = controls.querySelector("input")!
       const buttons = [...controls.querySelectorAll<HTMLButtonElement>("[data-tag]")]
-      const count = controls.querySelector<HTMLElement>("[data-count]")!
+      const count = this.querySelector<HTMLElement>("[data-count]")!
       const empty = this.querySelector<HTMLElement>("[data-empty]")!
       const entries = Array.from(this.querySelectorAll<HTMLElement>("[data-post]"), (element) => ({
         element,

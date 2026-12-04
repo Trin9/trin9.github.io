@@ -1,5 +1,6 @@
 ---
 title: vLLM Scheduler 调度逻辑解析（v1 架构）
+date: 2026-12-04
 description: 从 Engine Core 的执行闭环出发，梳理请求队列、Token 预算、KV Cache 分配与抢占。
 tags:
   - vllm

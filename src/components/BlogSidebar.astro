@@ -1,0 +1,24 @@
+---
+import config from "../../blog.config.json" with { type: "json" }
+---
+<aside class="feed-aside" aria-label="博客信息">
+  <section>
+    <h2 class="sidebar-heading">Profile</h2>
+    <div class="info-card profile-card">
+      {config.profileImage
+        ? <img src={config.profileImage} width="96" height="96" alt="" />
+        : <div class="profile-placeholder" aria-hidden="true"></div>}
+    </div>
+  </section>
+  <section>
+    <h2 class="sidebar-heading">Contact</h2>
+    <ul class="info-card contact-card">
+      <li><a href={config.repository}><span>GitHub</span><span aria-hidden="true">↗</span></a></li>
+      <li>
+        {config.email
+          ? <a href={`mailto:${config.email}`}><span>Email</span><span aria-hidden="true">↗</span></a>
+          : <span class="contact-unavailable"><span>Email</span><small>未设置</small></span>}
+      </li>
+    </ul>
+  </section>
+</aside>

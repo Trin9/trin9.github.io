@@ -3,9 +3,6 @@ import Site from "../layouts/Site.astro"
 import PostList from "../components/PostList.astro"
 import { posts } from "../articles.mjs"
 ---
-<Site title="全部文章">
-  <header class="page-heading">
-    <h1>全部文章</h1>
-  </header>
-  <PostList posts={posts} />
+<Site title="All Posts" feed>
+  <PostList posts={posts} title="All Posts" />
 </Site>
