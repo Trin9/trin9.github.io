@@ -1,49 +1,27 @@
 ---
 const { headings } = Astro.props
-const chapters = headings.filter(({ depth }) => depth === 2)
 ---
-<aside class="article-navigator" aria-label="文章导航">
-  <h2 class="sidebar-heading">文章目录</h2>
-  {chapters.length > 0 && chapters.length <= 10 && <nav aria-label="主要章节" class="chapter-links">
-    <ul class="section-links">
-      {chapters.map(({ slug, text }) => (
-        <li><a href={`#${encodeURIComponent(slug)}`} title={text}>{text}</a></li>
+<aside class="article-navigator" aria-labelledby="table-of-contents">
+  <h2 class="sidebar-heading" id="table-of-contents">Table of Contents</h2>
+  <nav aria-labelledby="table-of-contents">
+    <ul class="section-links chapter-links">
+      {headings.map(({ depth, slug, text }) => (
+        <li class:list={{ "subchapter": depth > 2 }}>
+          <a href={`#${encodeURIComponent(slug)}`} title={text}>{text}</a>
+        </li>
       ))}
     </ul>
-  </nav>}
-  <label class="chapter-picker" hidden>
-    <span class="visually-hidden">跳转到章节</span>
-    <select>
-      <option value="">跳转到章节</option>
-      {headings.map(({ depth, slug, text }) => (
-        <option value={encodeURIComponent(slug)}>{depth > 2 ? "　" + text : text}</option>
-      ))}
-    </select>
-  </label>
+  </nav>
 </aside>
 
 <script>
-  const navigator = document.querySelector<HTMLElement>(".article-navigator")
-  if (navigator) {
-    const picker = navigator.querySelector<HTMLElement>(".chapter-picker")!
-    const select = picker.querySelector("select")!
-    const links = navigator.querySelectorAll<HTMLAnchorElement>(".chapter-links a")
-
-    function updateSelection() {
-      const current = window.location.hash.slice(1)
-      select.value = Array.from(select.options).some((option) => option.value === current) ? current : ""
-      for (const link of links) {
-        if (link.hash.slice(1) === current) link.setAttribute("aria-current", "location")
-        else link.removeAttribute("aria-current")
-      }
+  const links = document.querySelectorAll<HTMLAnchorElement>(".chapter-links a")
+  function highlightCurrentSection() {
+    for (const link of links) {
+      if (link.hash === window.location.hash) link.setAttribute("aria-current", "location")
+      else link.removeAttribute("aria-current")
     }
-
-    select.addEventListener("change", () => {
-      const id = select.value
-      if (id) window.location.hash = id
-    })
-    window.addEventListener("hashchange", updateSelection)
-    updateSelection()
-    picker.hidden = false
   }
+  window.addEventListener("hashchange", highlightCurrentSection)
+  highlightCurrentSection()
 </script>

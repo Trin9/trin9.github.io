@@ -1,4 +1,4 @@
-# 技术笔记
+# Trin
 
 公开文章、图表和站点源码。站点由 Astro 构建，并通过 GitHub Actions 部署。
 

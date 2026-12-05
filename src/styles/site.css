@@ -121,14 +121,12 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .feed-aside { display: grid; gap: 1.65rem; }
 .info-card { margin: 0; border-radius: 1rem; background: var(--panel); }
 .profile-card { display: grid; place-items: center; min-height: 11.25rem; padding: 1.5rem; }
-.profile-card img, .profile-placeholder { width: 6rem; height: 6rem; border-radius: 50%; }
-.profile-card img { object-fit: cover; }
-.profile-placeholder { background: var(--hover); border: 1px dashed var(--line); }
+.profile-card img { width: 6rem; height: 6rem; border-radius: 50%; }
+.profile-card img { object-fit: contain; background: #303030; }
 .contact-card { list-style: none; padding: .35rem 1rem; }
 .contact-card li + li { border-top: 1px solid var(--line); }
-.contact-card a, .contact-unavailable {
+.contact-entry {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: .75rem;
   padding: .65rem .15rem;
@@ -137,7 +135,7 @@ a { color: var(--accent); text-underline-offset: .2em; }
   text-decoration: none;
 }
 .contact-card a:hover { color: var(--ink); }
-.contact-unavailable small { font-size: .75rem; }
+.contact-entry svg { width: 1.2rem; height: 1.2rem; flex: none; }
 
 post-filter { display: block; }
 .feed-controls { display: grid; gap: .8rem; margin-bottom: 1.7rem; }
@@ -264,51 +262,40 @@ post-filter { display: block; }
   grid-template-columns: minmax(0, 1fr) var(--rail-width);
   gap: var(--reader-gap);
 }
-.with-article-nav > main { min-width: 0; }
+.with-article-nav > main { grid-column: 1; min-width: 0; }
 .article-navigator {
   position: fixed;
   z-index: 2;
   top: calc(var(--bar-height) + 1.75rem);
   right: max(1.25rem, calc((100% - var(--reader-layout)) / 2));
   width: var(--rail-width);
-  padding: .8rem;
+  max-height: calc(100dvh - var(--bar-height) - 3rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: .75rem;
   border: 1px solid var(--line);
   border-radius: .75rem;
   background: var(--panel);
 }
 .article-navigator .sidebar-heading { margin: .2rem .45rem .6rem; }
-.chapter-links a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chapter-links a {
+  padding: .25rem .4rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chapter-links .subchapter { margin-inline-start: .65rem; border-inline-start: 1px solid var(--line); }
+.chapter-links .subchapter a { font-size: .8rem; }
 .chapter-links a[aria-current] { color: var(--accent); }
-.chapter-picker { display: block; }
-.chapter-links + .chapter-picker { margin-top: .7rem; }
-.chapter-picker select {
-  width: 100%;
-  min-height: 2.3rem;
-  padding: .3rem .45rem;
-  border: 1px solid var(--line);
-  border-radius: .45rem;
-  background: var(--field);
-  color: var(--ink);
-  cursor: pointer;
-  font: inherit;
-  font-size: .86rem;
-}
-@media (max-height: 33rem) {
-  .chapter-links { display: none; }
-  .chapter-links + .chapter-picker { margin-top: 0; }
-}
 @media (max-width: 61rem) {
   .with-article-nav { display: block; width: min(56rem, 100% - 2.5rem); }
   .article-navigator {
-    top: auto;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: max(.8rem, env(safe-area-inset-bottom));
-    width: min(12rem, calc(100% - 2rem));
-    padding: .3rem;
-    box-shadow: 0 .3rem .9rem #0003;
+    position: static;
+    width: 100%;
+    max-height: none;
+    margin-bottom: 1rem;
   }
-  .article-navigator .sidebar-heading, .chapter-links { display: none; }
-  .chapter-links + .chapter-picker { margin-top: 0; }
+  .chapter-links a { white-space: normal; }
 }
 .prose { margin-top: 2.15rem; line-height: 1.78; overflow-wrap: anywhere; }
 .prose h2, .prose h3 { line-height: 1.35; }
@@ -344,7 +331,7 @@ hr { border: 0; border-top: 1px solid var(--line); }
   .compact-categories[open] > summary { margin-bottom: .5rem; }
   .feed-aside { margin-top: 2rem; gap: .9rem; }
   .profile-card { min-height: 8rem; }
-  .profile-card img, .profile-placeholder { width: 4.6rem; height: 4.6rem; }
+  .profile-card img { width: 4.6rem; height: 4.6rem; }
   .reading-frame { margin-top: .65rem; }
   .article-panel { border-radius: 1rem; }
   .prose { margin-top: 1.45rem; }

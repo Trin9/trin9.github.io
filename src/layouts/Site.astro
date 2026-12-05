@@ -8,7 +8,7 @@ import "../styles/site.css"
 const { title, description, feed = false, hasArticleNav = false } = Astro.props
 ---
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -21,12 +21,12 @@ const { title, description, feed = false, hasArticleNav = false } = Astro.props
     </script>
   </head>
   <body id="top">
-    <a class="skip-link" href="#main">跳到正文</a>
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="masthead">
       <div class="frame header-inner">
         <a class="brand" href={href()}>{config.title}</a>
-        <nav class="site-nav" aria-label="主导航">
-          <button class="theme-toggle" type="button" aria-label="浅色主题" aria-pressed="false" hidden>
+        <nav class="site-nav" aria-label="Main navigation">
+          <button class="theme-toggle" type="button" aria-label="Light theme" aria-pressed="false" hidden>
             <span class="moon" aria-hidden="true">☾</span>
             <span class="sun" aria-hidden="true">☀</span>
           </button>
@@ -37,12 +37,12 @@ const { title, description, feed = false, hasArticleNav = false } = Astro.props
     {feed ? (
       <div class="frame feed-grid">
         <aside class="category-aside">
-          <h2 class="sidebar-heading">专题</h2>
+          <h2 class="sidebar-heading">Topics</h2>
           <CategoryNav />
         </aside>
         <main id="main" tabindex="-1" class="feed-main">
           <details class="compact-categories">
-            <summary>专题</summary>
+            <summary>Topics</summary>
             <CategoryNav />
           </details>
           <slot />
@@ -51,8 +51,8 @@ const { title, description, feed = false, hasArticleNav = false } = Astro.props
       </div>
     ) : (
       <div class:list={["reading-frame", { "with-article-nav": hasArticleNav }]}>
-        <main id="main" tabindex="-1"><slot /></main>
         {hasArticleNav && <slot name="article-nav" />}
+        <main id="main" tabindex="-1"><slot /></main>
       </div>
     )}
     <script>
@@ -61,7 +61,7 @@ const { title, description, feed = false, hasArticleNav = false } = Astro.props
       function syncTheme() {
         const light = root.dataset.theme === "light"
         button.setAttribute("aria-pressed", String(light))
-        button.title = light ? "切换至深色背景" : "切换至浅色背景"
+        button.title = light ? "Switch to dark theme" : "Switch to light theme"
       }
       button.addEventListener("click", () => {
         root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light"

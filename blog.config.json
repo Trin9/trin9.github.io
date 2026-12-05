@@ -1,11 +1,12 @@
 {
-  "title": "Trin9-blog",
+  "title": "Trin",
   "site": "https://trin9.github.io/",
   "sections": {
     "vllm": "vLLM",
-    "vllm/scheduler": "调度器"
+    "vllm/scheduler": "Scheduling"
   },
   "repository": "https://github.com/Trin9/trin9.github.io",
+  "githubProfile": "https://github.com/Trin9",
   "email": null,
-  "profileImage": null
+  "profileImage": "/Trin9.svg"
 }

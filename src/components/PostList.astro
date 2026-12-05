@@ -9,11 +9,11 @@ const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? 
 <post-filter>
   <div class="feed-controls" data-controls hidden>
     <label class="search-field">
-      <span>搜索文章</span>
-      <input type="search" placeholder="标题、摘要或标签" autocomplete="off" />
+      <span>Search posts</span>
+      <input type="search" placeholder="Title, summary, or tag" autocomplete="off" />
     </label>
-    {tags.length > 0 && <div class="feed-tags" role="group" aria-label="筛选标签">
-      <button type="button" data-tag="" aria-pressed="true">全部</button>
+    {tags.length > 0 && <div class="feed-tags" role="group" aria-label="Filter by tag">
+      <button type="button" data-tag="" aria-pressed="true">All</button>
       {tags.map((tag) => <button type="button" data-tag={tag} aria-pressed="false">#{tag}</button>)}
     </div>}
   </div>
@@ -21,9 +21,9 @@ const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? 
     <h1 class="visually-hidden">{title}</h1>
     <details class="topic-switch">
       <summary>{title}</summary>
-      <div class="topic-menu"><CategoryNav label="切换专题" /></div>
+      <div class="topic-menu"><CategoryNav label="Switch topic" /></div>
     </details>
-    <p class="search-count" data-count role="status">{posts.length} 篇文章</p>
+    <p class="search-count" data-count role="status">{posts.length} {posts.length === 1 ? "post" : "posts"}</p>
   </header>
   <ul class="posts">
     {posts.map(({ path, frontmatter }) => {
@@ -37,14 +37,14 @@ const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? 
           <h2><a href={href(path)}>{frontmatter.title}</a></h2>
           {date && <time class="post-date" datetime={date}>{date}</time>}
           {frontmatter.description && <p>{frontmatter.description}</p>}
-          {tags.length > 0 && <ul class="post-tags" aria-label="文章标签">
+          {tags.length > 0 && <ul class="post-tags" aria-label="Post tags">
             {tags.map((tag) => <li><a class="meta-tag" href={href() + "?tag=" + encodeURIComponent(tag)}>#{tag}</a></li>)}
           </ul>}
         </li>
       )
     })}
   </ul>
-  <p class="empty-state" data-empty hidden={posts.length > 0}>没有找到符合条件的文章。</p>
+  <p class="empty-state" data-empty hidden={posts.length > 0}>No matching posts.</p>
 </post-filter>
 
 <script>
@@ -80,7 +80,7 @@ const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? 
           entry.element.hidden = !visible
           if (visible) matches++
         }
-        count.textContent = `${matches} 篇文章`
+        count.textContent = `${matches} ${matches === 1 ? "post" : "posts"}`
         empty.hidden = matches > 0
       }
 

@@ -35,16 +35,16 @@ const parent = path.split("/").slice(0, -1).join("/")
         {parent && <a class="post-type" href={href(parent)}>{titleFor(parent)}</a>}
         <h1>{title}</h1>
         {date && <time class="post-date" datetime={date}>{date}</time>}
-        {post.frontmatter.tags?.length > 0 && <ul class="post-tags" aria-label="文章标签">
+        {post.frontmatter.tags?.length > 0 && <ul class="post-tags" aria-label="Post tags">
           {post.frontmatter.tags.map((tag) => (
             <li><a class="meta-tag" href={href() + "?tag=" + encodeURIComponent(tag)}>#{tag}</a></li>
           ))}
         </ul>}
       </header>
       <div class="prose"><Content /></div>
-      <nav class="article-footer" aria-label="阅读导航">
-        <a href={href()}>← 返回文章列表</a>
-        <a href="#top">↑ 回到顶部</a>
+      <nav class="article-footer" aria-label="Reading navigation">
+        <a href={href()}>← Back to all posts</a>
+        <a href="#top">↑ Back to top</a>
       </nav>
     </article>
   ) : (
