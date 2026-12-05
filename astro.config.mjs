@@ -7,6 +7,6 @@ export default defineConfig({
   base: url.pathname,
   trailingSlash: "always",
   markdown: {
-    shikiConfig: { themes: { light: "github-light", dark: "github-dark" }, defaultColor: false },
+    shikiConfig: { themes: { dark: "github-dark" }, defaultColor: false },
   },
 })

@@ -2,6 +2,7 @@
 import Site from "../layouts/Site.astro"
 import PostList from "../components/PostList.astro"
 import ArticleContents from "../components/ArticleContents.astro"
+import ArticleProse from "../components/ArticleProse.astro"
 import { href, posts, publicationDate, sections, titleFor } from "../articles.mjs"
 
 export function getStaticPaths() {
@@ -41,7 +42,7 @@ const parent = path.split("/").slice(0, -1).join("/")
           ))}
         </ul>}
       </header>
-      <div class="prose"><Content /></div>
+      <ArticleProse><Content /></ArticleProse>
       <nav class="article-footer" aria-label="Reading navigation">
         <a href={href()}>← Back to all posts</a>
         <a href="#top">↑ Back to top</a>
