@@ -91,7 +91,7 @@ KV-cache Manager 跑在 EngineCore 进程里（CPU），**只管理块的编号�
 
 新请求到达，或旧请求生成新 Token 把当前块写满时，管理器从 `free_block_queue` 队首摘下 $n$ 个块，追加进 `req_to_blocks` 里该请求的列表（图 2）。之后构建 GPU 计算所需的 `block_table` 元数据时（二.2 会细讲），只要查这张字典，就能定位分散在显存各处的物理块。
 
-<figure><img src="../../media/vllm/vllm-core/b492461b0e667111bef0.svg" alt="fig_vllm_block_mapping.svg" loading="lazy"><figcaption>fig_vllm_block_mapping.svg</figcaption></figure>
+<figure><img src="../../media/vllm/vllm-core/b492461b0e667111bef0.svg" alt="fig_vllm_block_mapping.svg" loading="lazy"></figure>
 
 *图 2　KV-cache Manager 的两个数据结构，以及它们和 GPU 物理块的对应关系。颜色表示块属于哪个请求（A 蓝、B 橙、C 绿，第二章的图沿用这套配色），灰色是空闲块。*
 
@@ -170,7 +170,7 @@ KV-cache Manager 跑在 EngineCore 进程里（CPU），**只管理块的编号�
 
 KV Cache 不是在网络最后才起作用，而是在**每一层 Decoder 内部**独立起作用。可以把一次 `step()` 的前向想成一条流水线，图 3 画出了数据怎么流、KV Cache 在哪里被读写：
 
-<figure><img src="../../media/vllm/vllm-core/70a80381ee29ee183c07.svg" alt="fig_vllm_forward_pass.svg" loading="lazy"><figcaption>fig_vllm_forward_pass.svg</figcaption></figure>
+<figure><img src="../../media/vllm/vllm-core/70a80381ee29ee183c07.svg" alt="fig_vllm_forward_pass.svg" loading="lazy"></figure>
 
 *图 3　一步前向。超级序列用 `query_start_loc` 划分请求；每一层把新 K、V 写进自己那一份 KV Cache，再按 `block_table` 读回各请求自己的历史；最后只在每个请求的最后一个位置采样。颜色同图 2。*
 
@@ -203,7 +203,7 @@ KV Cache 不是在网络最后才起作用，而是在**每一层 Decoder 内部
 
 症结不在 Attention 公式算不了，而在一次前向的两端，也就是最前面的 Embedding 查表和最后面的采样之间，隔着一道**从连续到离散的断层**。图 4 把一次前向画成一个闭环：
 
-<figure><img src="../../media/vllm/vllm-core/19e7618b478200b430df.svg" alt="fig_vllm_autoregressive_loop.svg" loading="lazy"><figcaption>fig_vllm_autoregressive_loop.svg</figcaption></figure>
+<figure><img src="../../media/vllm/vllm-core/19e7618b478200b430df.svg" alt="fig_vllm_autoregressive_loop.svg" loading="lazy"></figure>
 
 *图 4　一次前向是一个闭环：下一步的输入 token_id，只能来自上一步的采样结果。*
 
@@ -218,7 +218,7 @@ KV Cache 不是在网络最后才起作用，而是在**每一层 Decoder 内部
 
 既然被卡住的是“下一个输入还不知道”，那就先**猜**。投机采样引入一个很快的小模型（Draft Model），先“盲猜”并串行生成 $m$ 个候选词 $C_1, \dots, C_m$。对大模型（Target Model）来说，原本未知的未来变成了 $m$ 个具体的 `token_id`，于是它可以把原本 $m$ 次受显存带宽限制（Memory-bound）的串行 Decode，转化为**一次小规模的并行 Prefill**，也就是验证阶段（图 5）。
 
-<figure><img src="../../media/vllm/vllm-core/38362018e6088da4025e.svg" alt="fig_vllm_spec_timeline.svg" loading="lazy"><figcaption>fig_vllm_spec_timeline.svg</figcaption></figure>
+<figure><img src="../../media/vllm/vllm-core/38362018e6088da4025e.svg" alt="fig_vllm_spec_timeline.svg" loading="lazy"></figure>
 
 *图 5　串行 Decode 与投机采样的时间线（示意）。绿＝被接受，红＝被拒绝，蓝＝拒绝后补抽，金＝全部接受后多得的 bonus Token。“补抽”“bonus”的含义见本章 3。*
 
@@ -359,7 +359,7 @@ $$
 
 **PD 分离怎么做。** 把 Prefill 和 Decode 放到不同的 vLLM 实例上：Prefill 实例算完 Prompt，通过 KV Connector（NIXL、Mooncake、LMCache 等）把 KV Cache 传给 Decode 实例，由 Decode 实例接手生成。Prefill 实例要等 KV 被 Decode 实例取走（或发送完成）之后，才能释放对应的块。
 
-<figure><img src="../../media/vllm/vllm-core/4c82ba1244d7e44acd01.svg" alt="fig_vllm_pd_disaggregation.svg" loading="lazy"><figcaption>fig_vllm_pd_disaggregation.svg</figcaption></figure>
+<figure><img src="../../media/vllm/vllm-core/4c82ba1244d7e44acd01.svg" alt="fig_vllm_pd_disaggregation.svg" loading="lazy"></figure>
 
 *图 6　混跑与 PD 分离的对比（示意）。本图的颜色只区分 Prefill（橙）与 Decode（蓝），和图 2、图 3 里 A / B / C 的颜色无关。*
 

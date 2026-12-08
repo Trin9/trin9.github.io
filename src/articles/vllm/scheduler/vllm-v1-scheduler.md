@@ -25,7 +25,7 @@ sourceId: 90f4fd2c0d49d3c7be682e2ceba651b5713d9b1fbb80329705125ad4158854c9
 
 [上游 Scheduler 源码](https://github.com/vllm-project/vllm/blob/main/vllm/v1/core/sched/scheduler.py)
 
-<details><summary>展开调度流程概览</summary><figure><img src="../../../media/vllm/scheduler/vllm-v1-scheduler/c7662bbd6fe8440743d7.png" alt="scheduler-overview.png" loading="lazy" style="width:520px"><figcaption>scheduler-overview.png</figcaption></figure></details>
+<details><summary>展开调度流程概览</summary><figure><img src="../../../media/vllm/scheduler/vllm-v1-scheduler/c7662bbd6fe8440743d7.png" alt="scheduler-overview.png" loading="lazy" style="width:520px"></figure></details>
 
 ## 1. 核心概念与背景
 

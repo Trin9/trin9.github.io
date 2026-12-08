@@ -16,6 +16,15 @@ function renderMath(node, context) {
   })
 }
 
+function wrapTable(node, context) {
+  context.replaceNode(node, {
+    type: "element",
+    tagName: "div",
+    properties: { className: ["table-scroll"], tabIndex: 0, role: "region", ariaLabel: "Article table" },
+    children: [node],
+  })
+}
+
 export default defineConfig({
   site: url.origin,
   base: url.pathname,
@@ -23,6 +32,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({
       features: { math: true },
+      hastPlugins: [{ name: "wrap-tables", element: { filter: ["table"], visit: wrapTable } }],
       mdastPlugins: [{ name: "render-math", math: renderMath, inlineMath: renderMath }],
     }),
     shikiConfig: { themes: { dark: "github-dark" }, defaultColor: false },

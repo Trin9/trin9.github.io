@@ -415,3 +415,22 @@ body:has(.image-viewer[open]) { overflow: hidden; }
   max-height: none;
 }
 .prose .katex-display { padding-block: .2rem; overflow-x: auto; overflow-y: hidden; }
+
+.prose .table-scroll {
+  max-width: 100%;
+  margin-block: 1.25rem;
+  overflow-x: auto;
+}
+.prose table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+.prose th, .prose td {
+  max-width: 28rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--line);
+  vertical-align: top;
+}
+.prose th { background: var(--field); }
+.prose tbody tr:nth-child(even) { background: var(--hover); }
