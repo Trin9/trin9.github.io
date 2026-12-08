@@ -1,3 +1,7 @@
+---
+import ArticleImageViewer from "./ArticleImageViewer.astro"
+import "katex/dist/katex.min.css"
+---
 <div class="prose">
   <slot />
   <template class="code-copy-template">
@@ -10,6 +14,7 @@
     </button>
   </template>
 </div>
+<ArticleImageViewer />
 
 <script>
   for (const prose of document.querySelectorAll(".prose")) {

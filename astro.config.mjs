@@ -1,12 +1,30 @@
+import { satteri } from "@astrojs/markdown-satteri"
 import { defineConfig } from "astro/config"
+import katex from "katex"
 import config from "./blog.config.json" with { type: "json" }
 
 const url = new URL(process.env.BLOG_SITE ?? config.site)
+
+function renderMath(node, context) {
+  context.replaceNode(node, {
+    type: "html",
+    value: katex.renderToString(node.value, {
+      displayMode: node.type === "math",
+      throwOnError: false,
+      strict: "ignore",
+    }),
+  })
+}
+
 export default defineConfig({
   site: url.origin,
   base: url.pathname,
   trailingSlash: "always",
   markdown: {
+    processor: satteri({
+      features: { math: true },
+      mdastPlugins: [{ name: "render-math", math: renderMath, inlineMath: renderMath }],
+    }),
     shikiConfig: { themes: { dark: "github-dark" }, defaultColor: false },
   },
 })

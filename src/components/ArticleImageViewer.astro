@@ -1,0 +1,53 @@
+<dialog class="image-viewer" aria-label="Image preview">
+  <div class="image-viewer-toolbar">
+    <button type="button" class="image-viewer-zoom" aria-pressed="false">Zoom in</button>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </div>
+  <div class="image-viewer-scroll"><img alt="" /></div>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>(".image-viewer")
+  if (viewer) {
+    const preview = viewer.querySelector("img")!
+    const scrollArea = viewer.querySelector(".image-viewer-scroll")!
+    const zoom = viewer.querySelector<HTMLButtonElement>(".image-viewer-zoom")!
+
+    let readingPosition = 0
+
+    function setZoom(expanded: boolean) {
+      scrollArea.classList.toggle("is-zoomed", expanded)
+      zoom.setAttribute("aria-pressed", String(expanded))
+      zoom.textContent = expanded ? "Fit image" : "Zoom in"
+      if (!expanded) scrollArea.scrollTo(0, 0)
+    }
+
+    for (const image of document.querySelectorAll<HTMLImageElement>(".prose img")) {
+      if (image.closest("a, button")) continue
+
+      const button = document.createElement("button")
+      button.type = "button"
+      button.className = "image-preview-trigger"
+      button.setAttribute("aria-label", image.alt ? `Enlarge image: ${image.alt}` : "Enlarge image")
+      button.addEventListener("click", () => {
+        preview.src = image.currentSrc || image.src
+        preview.alt = image.alt
+        readingPosition = window.scrollY
+        viewer.showModal()
+      })
+
+      image.before(button)
+      button.append(image)
+    }
+
+    zoom.addEventListener("click", () => setZoom(zoom.getAttribute("aria-pressed") === "false"))
+    viewer.addEventListener("close", () => {
+      setZoom(false)
+      preview.removeAttribute("src")
+      window.scrollTo(0, readingPosition)
+    })
+    viewer.addEventListener("click", (event) => {
+      if (event.target === viewer) viewer.close()
+    })
+  }
+</script>

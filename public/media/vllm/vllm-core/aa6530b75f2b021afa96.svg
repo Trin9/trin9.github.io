@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 664" width="1000" height="664" role="img" aria-labelledby="t d"><title id="t">vLLM V1 全景：一个请求走过的进程与组件</title><desc id="d">API Server 进程里，Renderer 套模板并分词，InputProcessor 校验并封装请求，OutputProcessor 负责反分词和流式输出；EngineCore 进程里的 Scheduler 与 KV-cache Manager 决定每步算什么、块放哪里；Executor 把调度结果广播给各 GPU Worker，Worker 里的 ModelRunner 一次前向并采样，结果沿原路返回。</desc><defs><marker id="ah-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B80"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A7FD4"/></marker><marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E08A1E"/></marker><marker id="ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3E9B6B"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0504D"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E7BC4"/></marker><marker id="ah-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#26364B"/></marker></defs><rect width="1000" height="664" fill="#FFFFFF"/><rect x="20" y="40" width="130" height="64" rx="10" fill="#FFFFFF" stroke="#8998AA" stroke-width="1.2"/>
+<text x="85" y="68" font-size="14" font-weight="700" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">客户端</text>
+<text x="85" y="88" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">OpenAI 协议请求</text>
+<rect x="210" y="16" width="770" height="124" rx="12" fill="#EAF4FF" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="226" y="40" font-size="15" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">API Server 进程（CPU）</text>
+<rect x="930.0" y="24" width="34.0" height="19" rx="9.5" fill="#FFFFFF" stroke="#8998AA" stroke-width="1"/>
+<text x="947.0" y="37.8" font-size="11" font-weight="600" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">四章</text>
+<rect x="226" y="56" width="238" height="70" rx="8" fill="#FFFFFF" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="240" y="82" font-size="13.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">HTTP / OpenAI 协议</text>
+<text x="240" y="104" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">接收请求、组织响应</text>
+<rect x="476" y="56" width="238" height="70" rx="8" fill="#FFFFFF" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="490" y="82" font-size="13.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Renderer + InputProcessor</text>
+<text x="490" y="104" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">套模板、Tokenize、校验参数</text>
+<rect x="726" y="56" width="238" height="70" rx="8" fill="#FFFFFF" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="740" y="82" font-size="13.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">OutputProcessor</text>
+<text x="740" y="104" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Detokenize + SSE 流式返回</text>
+<rect x="20" y="190" width="960" height="150" rx="12" fill="#EAF4FF" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="36" y="214" font-size="15" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">EngineCore 进程（CPU）</text>
+<rect x="40" y="230" width="230" height="96" rx="8" fill="#FFFFFF" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="54" y="256" font-size="14" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">KV-cache Manager</text>
+<text x="54" y="278" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif"><tspan font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">free_block_queue</tspan></text>
+<text x="54" y="296" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif"><tspan font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">req_to_blocks</tspan></text>
+<text x="54" y="314" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">前缀缓存（块哈希表）</text>
+<rect x="226.0" y="238" width="34.0" height="19" rx="9.5" fill="#FFFFFF" stroke="#8998AA" stroke-width="1"/>
+<text x="243.0" y="251.8" font-size="11" font-weight="600" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">一章</text>
+<rect x="370" y="230" width="240" height="96" rx="8" fill="#FFFFFF" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="384" y="256" font-size="14" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Scheduler</text>
+<text x="384" y="278" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">waiting / running 队列</text>
+<text x="384" y="296" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">每步 Token 预算</text>
+<text x="384" y="314" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">抢占（preemption）</text>
+<rect x="566.0" y="238" width="34.0" height="19" rx="9.5" fill="#FFFFFF" stroke="#8998AA" stroke-width="1"/>
+<text x="583.0" y="251.8" font-size="11" font-weight="600" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">二章</text>
+<rect x="720" y="230" width="240" height="96" rx="8" fill="#FFFFFF" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="734" y="256" font-size="14" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Executor</text>
+<text x="734" y="278" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">UniProc（单卡）/ MultiProc（多卡）</text>
+<text x="734" y="296" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">把调度结果广播给各 Worker</text>
+<rect x="916.0" y="238" width="34.0" height="19" rx="9.5" fill="#FFFFFF" stroke="#8998AA" stroke-width="1"/>
+<text x="933.0" y="251.8" font-size="11" font-weight="600" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">四章</text>
+<rect x="20" y="392" width="960" height="216" rx="12" fill="#F2ECFC" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="36" y="418" font-size="15" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">GPU Worker（多卡时每卡一个进程）</text>
+<circle cx="310.0" cy="413" r="10" fill="#26364B"/>
+<text x="310.0" y="417" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">4</text>
+<text x="326.0" y="418" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">一次前向 + 采样</text>
+<rect x="40" y="434" width="440" height="160" rx="10" fill="#FFFFFF" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="54" y="456" font-size="14" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Worker 0（GPU 0）</text>
+<rect x="54" y="466" width="412" height="34" rx="6" fill="#F7F9FC" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="66" y="483" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">ModelRunner</text>
+<text x="158.93999999999997" y="483" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">拼超级序列 · 一次前向 · 采样</text>
+<rect x="390.3" y="471" width="67.7" height="19" rx="9.5" fill="#FFFFFF" stroke="#8998AA" stroke-width="1"/>
+<text x="424.2" y="484.8" font-size="11" font-weight="600" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">二 · 三章</text>
+<rect x="54" y="506" width="412" height="34" rx="6" fill="#F7F9FC" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="66" y="523" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Attention kernel</text>
+<text x="196.63999999999993" y="523" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">写：slot_mapping　读：block_table</text>
+<rect x="424.0" y="511" width="34.0" height="19" rx="9.5" fill="#FFFFFF" stroke="#8998AA" stroke-width="1"/>
+<text x="441.0" y="524.8" font-size="11" font-weight="600" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">二章</text>
+<rect x="54" y="546" width="412" height="34" rx="6" fill="#F7F9FC" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="66" y="563" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">KV Cache 张量</text>
+<text x="169.85999999999999" y="563" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">每层一份，物理块就存在这里</text>
+<rect x="424.0" y="551" width="34.0" height="19" rx="9.5" fill="#FFFFFF" stroke="#8998AA" stroke-width="1"/>
+<text x="441.0" y="564.8" font-size="11" font-weight="600" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">一章</text>
+<rect x="520" y="434" width="440" height="160" rx="10" fill="#FFFFFF" stroke="#B7C3D2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="740" y="488" font-size="14" font-weight="700" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Worker 1 … k−1（结构相同）</text>
+<text x="740" y="514" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">TP：每张卡只存自己那部分 KV 头</text>
+<text x="740" y="534" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">PP：每张卡只负责其中一段层</text>
+<rect x="916.0" y="442" width="34.0" height="19" rx="9.5" fill="#FFFFFF" stroke="#8998AA" stroke-width="1"/>
+<text x="933.0" y="455.8" font-size="11" font-weight="600" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">四章</text>
+<text x="20" y="630" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">圆角小标签 = 本文对应的章节；圆圈数字 = 一个请求的旅程顺序（见正文）。</text>
+<text x="20" y="650" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">单卡（UniProc）时，Worker 与 EngineCore 在同一个进程里；多卡（MultiProc）时才是独立的 Worker 进程。</text>
+<path d="M150,62 L206,62" fill="none" stroke="#5B6B80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<circle cx="178" cy="46" r="10" fill="#26364B"/>
+<text x="178" y="50" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">1</text>
+<path d="M206,90 L150,90" fill="none" stroke="#5B6B80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<circle cx="178" cy="108" r="10" fill="#26364B"/>
+<text x="178" y="112" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">7</text>
+<path d="M560,142 L560,227" fill="none" stroke="#5B6B80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<text x="548" y="162" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Token ID + 采样参数</text>
+<text x="548" y="178" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">经 ZeroMQ</text>
+<circle cx="407.4" cy="158" r="10" fill="#26364B"/>
+<text x="407.4" y="162" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">2</text>
+<path d="M845,188 L845,142" fill="none" stroke="#5B6B80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<text x="858" y="162" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">新 Token ID</text>
+<text x="858" y="178" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">经 ZeroMQ</text>
+<circle cx="826" cy="158" r="10" fill="#26364B"/>
+<text x="826" y="162" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">6</text>
+<path d="M274,262 L366,262" fill="none" stroke="#5B6B80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)" marker-start="url(#ah-slate)"/>
+<text x="320" y="286" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">要块 · 还块</text>
+<text x="320" y="302" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">查前缀命中</text>
+<path d="M614,254 L716,254" fill="none" stroke="#5B6B80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<circle cx="634" cy="238" r="10" fill="#26364B"/>
+<text x="634" y="242" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">3</text>
+<text x="650" y="242" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">调度结果</text>
+<path d="M716,296 L614,296" fill="none" stroke="#5B6B80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<circle cx="634" cy="312" r="10" fill="#26364B"/>
+<text x="634" y="316" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">5</text>
+<text x="650" y="316" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">采样结果</text>
+<path d="M740,328 L740,390" fill="none" stroke="#5B6B80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<circle cx="626" cy="356" r="10" fill="#26364B"/>
+<text x="626" y="360" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">3</text>
+<text x="728" y="360" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">广播调度结果</text>
+<text x="728" y="376" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">共享内存 + ZeroMQ</text>
+<path d="M900,392 L900,328" fill="none" stroke="#5B6B80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<circle cx="826" cy="356" r="10" fill="#26364B"/>
+<text x="826" y="360" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">5</text>
+<text x="890" y="360" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">采样结果</text>
+<path d="M484,514 L516,514" fill="none" stroke="#5B6B80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)" marker-start="url(#ah-slate)"/>
+<text x="500" y="506" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">NCCL</text></svg>
