@@ -2,6 +2,7 @@
   "title": "Trin",
   "site": "https://trin9.github.io/",
   "sections": {
+    "kubernetes": "Kubernetes",
     "vllm": "vLLM",
     "vllm/scheduler": "Scheduling",
     "vllm/source-code": "Source Code"
