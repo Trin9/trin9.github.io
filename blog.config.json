@@ -3,7 +3,8 @@
   "site": "https://trin9.github.io/",
   "sections": {
     "vllm": "vLLM",
-    "vllm/scheduler": "Scheduling"
+    "vllm/scheduler": "Scheduling",
+    "vllm/source-code": "Source Code"
   },
   "repository": "https://github.com/Trin9/trin9.github.io",
   "githubProfile": "https://github.com/Trin9",

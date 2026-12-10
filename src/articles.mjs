@@ -3,7 +3,7 @@ import config from "../blog.config.json" with { type: "json" }
 export const posts = Object.entries(import.meta.glob("./articles/**/*.md", { eager: true }))
   .map(([file, module]) => ({ path: file.slice("./articles/".length, -3), ...module }))
   .sort((a, b) => publicationDate(b.frontmatter.date).localeCompare(publicationDate(a.frontmatter.date))
-    || a.frontmatter.title.localeCompare(b.frontmatter.title))
+    || a.path.localeCompare(b.path))
 
 export const sectionCounts = new Map()
 for (const { path } of posts) {
