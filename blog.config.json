@@ -2,7 +2,11 @@
   "title": "Trin",
   "site": "https://trin9.github.io/",
   "sections": {
+    "communication": "Communication",
+    "inference": "Inference",
     "kubernetes": "Kubernetes",
+    "python": "Python",
+    "pytorch": "PyTorch",
     "vllm": "vLLM",
     "vllm/scheduler": "Scheduling",
     "vllm/source-code": "Source Code"

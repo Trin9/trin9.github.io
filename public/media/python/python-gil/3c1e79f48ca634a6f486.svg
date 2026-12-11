@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 690" width="1000" height="690" role="img" aria-labelledby="t d"><title id="t">GIL 实验：线程与进程的扩展性（实测）</title><desc id="d">同样的工作量，分别用 1、2、4、8 个线程或进程各做一份，吞吐加速比 = n × T(1) / T(n)，理想值等于 n（虚线）。纯 Python 计算的线程几乎不扩展，进程接近线性；NumPy、ONNX Runtime、sleep 释放 GIL，线程也能扩展。</desc><defs><marker id="ah-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B80"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A7FD4"/></marker><marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E08A1E"/></marker><marker id="ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3E9B6B"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0504D"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E7BC4"/></marker><marker id="ah-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#26364B"/></marker></defs><rect width="1000" height="690" fill="#FFFFFF"/><text x="24" y="32" font-size="16" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">GIL 实验：线程与进程的扩展性</text>
+<text x="24" y="54" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Python 3.9.6，Apple M1 Pro（8 性能核 + 2 能效核）。点 = 4 遍实验的中位数，竖线 = 最小到最大；加速比 = n × T(1) / T(n)，虚线是理想值 n。</text>
+<text x="60" y="86" font-size="14" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">① 纯 Python 计算</text>
+<text x="60" y="104" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">循环里做整数运算，全程持有 GIL</text>
+<line x1="86" y1="320.0" x2="416" y2="320.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="78" y="324.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">0</text>
+<line x1="86" y1="272.5" x2="416" y2="272.5" stroke="#E4E4DE" stroke-width="1"/>
+<text x="78" y="276.5" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">2</text>
+<line x1="86" y1="225.0" x2="416" y2="225.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="78" y="229.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">4</text>
+<line x1="86" y1="177.5" x2="416" y2="177.5" stroke="#E4E4DE" stroke-width="1"/>
+<text x="78" y="181.5" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">6</text>
+<line x1="86" y1="130.0" x2="416" y2="130.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="78" y="134.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">8</text>
+<text x="86.0" y="338" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">1</text>
+<text x="196.0" y="338" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">2</text>
+<text x="306.0" y="338" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">4</text>
+<text x="416.0" y="338" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">8</text>
+<line x1="86" y1="320" x2="416" y2="320" stroke="#8998AA" stroke-width="1.2"/>
+<line x1="86.0" y1="296.25" x2="416.0" y2="130.0" stroke="#B7C3D2" stroke-width="1.4" stroke-dasharray="5 4"/>
+<path d="M86.0,296.2 L196.0,296.4 L306.0,297.4 L416.0,296.4" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="196.0" y1="299.60552460849385" x2="196.0" y2="294.87323048210806" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="192.0" y1="299.60552460849385" x2="200.0" y2="299.60552460849385" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="192.0" y1="294.87323048210806" x2="200.0" y2="294.87323048210806" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="306.0" y1="298.26031829245926" x2="306.0" y2="295.4779576836994" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="302.0" y1="298.26031829245926" x2="310.0" y2="298.26031829245926" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="302.0" y1="295.4779576836994" x2="310.0" y2="295.4779576836994" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="416.0" y1="297.484667393601" x2="416.0" y2="292.93329250476404" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="412.0" y1="297.484667393601" x2="420.0" y2="297.484667393601" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="412.0" y1="292.93329250476404" x2="420.0" y2="292.93329250476404" stroke="#2a78d6" stroke-width="1.6"/>
+<g><title>线程 · 并发 1 · 加速比（中位数）1.00</title><circle cx="86.0" cy="296.2" r="6.199999999999999" fill="#fcfcfb"/><circle cx="86.0" cy="296.2" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程 · 并发 2 · 加速比（中位数）0.99（4 遍范围 0.86–1.06）</title><circle cx="196.0" cy="296.4" r="6.199999999999999" fill="#fcfcfb"/><circle cx="196.0" cy="296.4" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程 · 并发 4 · 加速比（中位数）0.95（4 遍范围 0.92–1.03）</title><circle cx="306.0" cy="297.4" r="6.199999999999999" fill="#fcfcfb"/><circle cx="306.0" cy="297.4" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程 · 并发 8 · 加速比（中位数）1.00（4 遍范围 0.95–1.14）</title><circle cx="416.0" cy="296.4" r="6.199999999999999" fill="#fcfcfb"/><circle cx="416.0" cy="296.4" r="4.6" fill="#2a78d6"/></g>
+<path d="M86.0,296.2 L196.0,272.5 L306.0,227.5 L416.0,191.0" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="196.0" y1="274.82194866387215" x2="196.0" y2="272.1210936325786" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="192.0" y1="274.82194866387215" x2="200.0" y2="274.82194866387215" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="192.0" y1="272.1210936325786" x2="200.0" y2="272.1210936325786" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="306.0" y1="231.46810212735937" x2="306.0" y2="218.1413611633759" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="302.0" y1="231.46810212735937" x2="310.0" y2="231.46810212735937" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="302.0" y1="218.1413611633759" x2="310.0" y2="218.1413611633759" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="416.0" y1="226.79964656528915" x2="416.0" y2="168.32666524893781" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="412.0" y1="226.79964656528915" x2="420.0" y2="226.79964656528915" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="412.0" y1="168.32666524893781" x2="420.0" y2="168.32666524893781" stroke="#eb6834" stroke-width="1.6"/>
+<g><title>进程 · 并发 1 · 加速比（中位数）1.00</title><polygon points="86.0,288.4 93.8,296.2 86.0,304.1 78.2,296.2" fill="#fcfcfb"/><polygon points="86.0,290.2 92.0,296.2 86.0,302.2 80.0,296.2" fill="#eb6834"/></g>
+<g><title>进程 · 并发 2 · 加速比（中位数）2.00（4 遍范围 1.90–2.02）</title><polygon points="196.0,264.7 203.8,272.5 196.0,280.3 188.2,272.5" fill="#fcfcfb"/><polygon points="196.0,266.5 202.0,272.5 196.0,278.5 190.0,272.5" fill="#eb6834"/></g>
+<g><title>进程 · 并发 4 · 加速比（中位数）3.89（4 遍范围 3.73–4.29）</title><polygon points="306.0,219.7 313.8,227.5 306.0,235.3 298.2,227.5" fill="#fcfcfb"/><polygon points="306.0,221.5 312.0,227.5 306.0,233.5 300.0,227.5" fill="#eb6834"/></g>
+<g><title>进程 · 并发 8 · 加速比（中位数）5.43（4 遍范围 3.92–6.39）</title><polygon points="416.0,183.2 423.8,191.0 416.0,198.8 408.2,191.0" fill="#fcfcfb"/><polygon points="416.0,185.0 422.0,191.0 416.0,197.0 410.0,191.0" fill="#eb6834"/></g>
+<text x="426.0" y="194.97160550107185" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">5.4×</text>
+<text x="426.0" y="300.3538043933775" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">1.0×</text>
+<g><title>线程</title><circle cx="99.0" cy="142.0" r="6.199999999999999" fill="#fcfcfb"/><circle cx="99.0" cy="142.0" r="4.6" fill="#2a78d6"/></g>
+<text x="112" y="146" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">线程</text>
+<g><title>进程</title><polygon points="99.0,152.2 106.8,160.0 99.0,167.8 91.2,160.0" fill="#fcfcfb"/><polygon points="99.0,154.0 105.0,160.0 99.0,166.0 93.0,160.0" fill="#eb6834"/></g>
+<text x="112" y="164" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">进程</text>
+<text x="416" y="356" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">并发数（线程或进程）</text>
+<text x="540" y="86" font-size="14" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">② NumPy 排序</text>
+<text x="540" y="104" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">大数组排序，C 代码里释放 GIL</text>
+<line x1="566" y1="320.0" x2="896" y2="320.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="558" y="324.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">0</text>
+<line x1="566" y1="272.5" x2="896" y2="272.5" stroke="#E4E4DE" stroke-width="1"/>
+<text x="558" y="276.5" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">2</text>
+<line x1="566" y1="225.0" x2="896" y2="225.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="558" y="229.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">4</text>
+<line x1="566" y1="177.5" x2="896" y2="177.5" stroke="#E4E4DE" stroke-width="1"/>
+<text x="558" y="181.5" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">6</text>
+<line x1="566" y1="130.0" x2="896" y2="130.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="558" y="134.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">8</text>
+<text x="566.0" y="338" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">1</text>
+<text x="676.0" y="338" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">2</text>
+<text x="786.0" y="338" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">4</text>
+<text x="896.0" y="338" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">8</text>
+<line x1="566" y1="320" x2="896" y2="320" stroke="#8998AA" stroke-width="1.2"/>
+<line x1="566.0" y1="296.25" x2="896.0" y2="130.0" stroke="#B7C3D2" stroke-width="1.4" stroke-dasharray="5 4"/>
+<path d="M566.0,296.2 L676.0,273.2 L786.0,228.5 L896.0,170.3" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="676.0" y1="275.94784826536545" x2="676.0" y2="273.0000894139779" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="672.0" y1="275.94784826536545" x2="680.0" y2="275.94784826536545" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="672.0" y1="273.0000894139779" x2="680.0" y2="273.0000894139779" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="786.0" y1="234.4971289572211" x2="786.0" y2="219.09735184257568" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="782.0" y1="234.4971289572211" x2="790.0" y2="234.4971289572211" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="782.0" y1="219.09735184257568" x2="790.0" y2="219.09735184257568" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="896.0" y1="183.21274060351925" x2="896.0" y2="142.15294520923058" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="892.0" y1="183.21274060351925" x2="900.0" y2="183.21274060351925" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="892.0" y1="142.15294520923058" x2="900.0" y2="142.15294520923058" stroke="#2a78d6" stroke-width="1.6"/>
+<g><title>线程 · 并发 1 · 加速比（中位数）1.00</title><circle cx="566.0" cy="296.2" r="6.199999999999999" fill="#fcfcfb"/><circle cx="566.0" cy="296.2" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程 · 并发 2 · 加速比（中位数）1.97（4 遍范围 1.85–1.98）</title><circle cx="676.0" cy="273.2" r="6.199999999999999" fill="#fcfcfb"/><circle cx="676.0" cy="273.2" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程 · 并发 4 · 加速比（中位数）3.85（4 遍范围 3.60–4.25）</title><circle cx="786.0" cy="228.5" r="6.199999999999999" fill="#fcfcfb"/><circle cx="786.0" cy="228.5" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程 · 并发 8 · 加速比（中位数）6.30（4 遍范围 5.76–7.49）</title><circle cx="896.0" cy="170.3" r="6.199999999999999" fill="#fcfcfb"/><circle cx="896.0" cy="170.3" r="4.6" fill="#2a78d6"/></g>
+<path d="M566.0,296.2 L676.0,272.7 L786.0,228.9 L896.0,200.8" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="786.0" y1="229.67006980626587" x2="786.0" y2="225.2828985884343" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="782.0" y1="229.67006980626587" x2="790.0" y2="229.67006980626587" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="782.0" y1="225.2828985884343" x2="790.0" y2="225.2828985884343" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="896.0" y1="210.34513362244905" x2="896.0" y2="183.07011246622844" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="892.0" y1="210.34513362244905" x2="900.0" y2="210.34513362244905" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="892.0" y1="183.07011246622844" x2="900.0" y2="183.07011246622844" stroke="#eb6834" stroke-width="1.6"/>
+<g><title>进程 · 并发 1 · 加速比（中位数）1.00</title><polygon points="566.0,288.4 573.8,296.2 566.0,304.1 558.2,296.2" fill="#fcfcfb"/><polygon points="566.0,290.2 572.0,296.2 566.0,302.2 560.0,296.2" fill="#eb6834"/></g>
+<g><title>进程 · 并发 2 · 加速比（中位数）1.99（4 遍范围 1.92–2.02）</title><polygon points="676.0,264.9 683.8,272.7 676.0,280.5 668.2,272.7" fill="#fcfcfb"/><polygon points="676.0,266.7 682.0,272.7 676.0,278.7 670.0,272.7" fill="#eb6834"/></g>
+<g><title>进程 · 并发 4 · 加速比（中位数）3.83（4 遍范围 3.80–3.99）</title><polygon points="786.0,221.1 793.8,228.9 786.0,236.7 778.2,228.9" fill="#fcfcfb"/><polygon points="786.0,222.9 792.0,228.9 786.0,234.9 780.0,228.9" fill="#eb6834"/></g>
+<g><title>进程 · 并发 8 · 加速比（中位数）5.02（4 遍范围 4.62–5.77）</title><polygon points="896.0,193.0 903.8,200.8 896.0,208.6 888.2,200.8" fill="#fcfcfb"/><polygon points="896.0,194.8 902.0,200.8 896.0,206.8 890.0,200.8" fill="#eb6834"/></g>
+<text x="906.0" y="174.3223979914823" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">6.3×</text>
+<text x="906.0" y="204.77277735807905" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">5.0×</text>
+<g><title>线程</title><circle cx="579.0" cy="142.0" r="6.199999999999999" fill="#fcfcfb"/><circle cx="579.0" cy="142.0" r="4.6" fill="#2a78d6"/></g>
+<text x="592" y="146" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">线程</text>
+<g><title>进程</title><polygon points="579.0,152.2 586.8,160.0 579.0,167.8 571.2,160.0" fill="#fcfcfb"/><polygon points="579.0,154.0 585.0,160.0 579.0,166.0 573.0,160.0" fill="#eb6834"/></g>
+<text x="592" y="164" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">进程</text>
+<text x="896" y="356" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">并发数（线程或进程）</text>
+<text x="60" y="366" font-size="14" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">③ ONNX Runtime 推理</text>
+<text x="60" y="384" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">`session.run` 内部释放 GIL（单线程算子）</text>
+<line x1="86" y1="600.0" x2="416" y2="600.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="78" y="604.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">0</text>
+<line x1="86" y1="552.5" x2="416" y2="552.5" stroke="#E4E4DE" stroke-width="1"/>
+<text x="78" y="556.5" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">2</text>
+<line x1="86" y1="505.0" x2="416" y2="505.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="78" y="509.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">4</text>
+<line x1="86" y1="457.5" x2="416" y2="457.5" stroke="#E4E4DE" stroke-width="1"/>
+<text x="78" y="461.5" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">6</text>
+<line x1="86" y1="410.0" x2="416" y2="410.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="78" y="414.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">8</text>
+<text x="86.0" y="618" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">1</text>
+<text x="196.0" y="618" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">2</text>
+<text x="306.0" y="618" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">4</text>
+<text x="416.0" y="618" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">8</text>
+<line x1="86" y1="600" x2="416" y2="600" stroke="#8998AA" stroke-width="1.2"/>
+<line x1="86.0" y1="576.25" x2="416.0" y2="410.0" stroke="#B7C3D2" stroke-width="1.4" stroke-dasharray="5 4"/>
+<path d="M86.0,576.2 L196.0,552.3 L306.0,507.3 L416.0,449.0" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="196.0" y1="554.0905384954757" x2="196.0" y2="546.3755019849641" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="192.0" y1="554.0905384954757" x2="200.0" y2="554.0905384954757" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="192.0" y1="546.3755019849641" x2="200.0" y2="546.3755019849641" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="306.0" y1="509.96650885605624" x2="306.0" y2="493.301765805999" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="302.0" y1="509.96650885605624" x2="310.0" y2="509.96650885605624" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="302.0" y1="493.301765805999" x2="310.0" y2="493.301765805999" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="416.0" y1="454.173305792474" x2="416.0" y2="427.5914048002187" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="412.0" y1="454.173305792474" x2="420.0" y2="454.173305792474" stroke="#2a78d6" stroke-width="1.6"/>
+<line x1="412.0" y1="427.5914048002187" x2="420.0" y2="427.5914048002187" stroke="#2a78d6" stroke-width="1.6"/>
+<g><title>线程（共用 1 个会话） · 并发 1 · 加速比（中位数）1.00</title><circle cx="86.0" cy="576.2" r="6.199999999999999" fill="#fcfcfb"/><circle cx="86.0" cy="576.2" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程（共用 1 个会话） · 并发 2 · 加速比（中位数）2.01（4 遍范围 1.93–2.26）</title><circle cx="196.0" cy="552.3" r="6.199999999999999" fill="#fcfcfb"/><circle cx="196.0" cy="552.3" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程（共用 1 个会话） · 并发 4 · 加速比（中位数）3.90（4 遍范围 3.79–4.49）</title><circle cx="306.0" cy="507.3" r="6.199999999999999" fill="#fcfcfb"/><circle cx="306.0" cy="507.3" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程（共用 1 个会话） · 并发 8 · 加速比（中位数）6.36（4 遍范围 6.14–7.26）</title><circle cx="416.0" cy="449.0" r="6.199999999999999" fill="#fcfcfb"/><circle cx="416.0" cy="449.0" r="4.6" fill="#2a78d6"/></g>
+<path d="M86.0,576.2 L196.0,555.4 L306.0,508.2 L416.0,475.7" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="196.0" y1="557.6435930113723" x2="196.0" y2="551.300814642979" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="192.0" y1="557.6435930113723" x2="200.0" y2="557.6435930113723" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="192.0" y1="551.300814642979" x2="200.0" y2="551.300814642979" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="306.0" y1="537.0675380285351" x2="306.0" y2="503.94665633723685" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="302.0" y1="537.0675380285351" x2="310.0" y2="537.0675380285351" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="302.0" y1="503.94665633723685" x2="310.0" y2="503.94665633723685" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="416.0" y1="540.7546891678086" x2="416.0" y2="471.32181820516644" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="412.0" y1="540.7546891678086" x2="420.0" y2="540.7546891678086" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="412.0" y1="471.32181820516644" x2="420.0" y2="471.32181820516644" stroke="#eb6834" stroke-width="1.6"/>
+<g><title>进程（各自 1 个会话） · 并发 1 · 加速比（中位数）1.00</title><polygon points="86.0,568.5 93.8,576.2 86.0,584.0 78.2,576.2" fill="#fcfcfb"/><polygon points="86.0,570.2 92.0,576.2 86.0,582.2 80.0,576.2" fill="#eb6834"/></g>
+<g><title>进程（各自 1 个会话） · 并发 2 · 加速比（中位数）1.88（4 遍范围 1.78–2.05）</title><polygon points="196.0,547.6 203.8,555.4 196.0,563.2 188.2,555.4" fill="#fcfcfb"/><polygon points="196.0,549.4 202.0,555.4 196.0,561.4 190.0,555.4" fill="#eb6834"/></g>
+<g><title>进程（各自 1 个会话） · 并发 4 · 加速比（中位数）3.87（4 遍范围 2.65–4.04）</title><polygon points="306.0,500.4 313.8,508.2 306.0,516.0 298.2,508.2" fill="#fcfcfb"/><polygon points="306.0,502.2 312.0,508.2 306.0,514.2 300.0,508.2" fill="#eb6834"/></g>
+<g><title>进程（各自 1 个会话） · 并发 8 · 加速比（中位数）5.24（4 遍范围 2.49–5.42）</title><polygon points="416.0,467.9 423.8,475.7 416.0,483.5 408.2,475.7" fill="#fcfcfb"/><polygon points="416.0,469.7 422.0,475.7 416.0,481.7 410.0,475.7" fill="#eb6834"/></g>
+<text x="426.0" y="453.0003564367528" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">6.4×</text>
+<text x="426.0" y="479.65319328029864" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">5.2×</text>
+<g><title>线程（共用 1 个会话）</title><circle cx="99.0" cy="422.0" r="6.199999999999999" fill="#fcfcfb"/><circle cx="99.0" cy="422.0" r="4.6" fill="#2a78d6"/></g>
+<text x="112" y="426" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">线程（共用 1 个会话）</text>
+<g><title>进程（各自 1 个会话）</title><polygon points="99.0,432.2 106.8,440.0 99.0,447.8 91.2,440.0" fill="#fcfcfb"/><polygon points="99.0,434.0 105.0,440.0 99.0,446.0 93.0,440.0" fill="#eb6834"/></g>
+<text x="112" y="444" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">进程（各自 1 个会话）</text>
+<text x="416" y="636" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">并发数（线程或进程）</text>
+<text x="540" y="366" font-size="14" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">④ sleep（模拟 I/O 等待）</text>
+<text x="540" y="384" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">等待期间 GIL 被释放</text>
+<line x1="566" y1="600.0" x2="896" y2="600.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="558" y="604.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">0</text>
+<line x1="566" y1="552.5" x2="896" y2="552.5" stroke="#E4E4DE" stroke-width="1"/>
+<text x="558" y="556.5" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">2</text>
+<line x1="566" y1="505.0" x2="896" y2="505.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="558" y="509.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">4</text>
+<line x1="566" y1="457.5" x2="896" y2="457.5" stroke="#E4E4DE" stroke-width="1"/>
+<text x="558" y="461.5" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">6</text>
+<line x1="566" y1="410.0" x2="896" y2="410.0" stroke="#E4E4DE" stroke-width="1"/>
+<text x="558" y="414.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">8</text>
+<text x="566.0" y="618" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">1</text>
+<text x="676.0" y="618" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">2</text>
+<text x="786.0" y="618" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">4</text>
+<text x="896.0" y="618" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">8</text>
+<line x1="566" y1="600" x2="896" y2="600" stroke="#8998AA" stroke-width="1.2"/>
+<line x1="566.0" y1="576.25" x2="896.0" y2="410.0" stroke="#B7C3D2" stroke-width="1.4" stroke-dasharray="5 4"/>
+<path d="M566.0,576.2 L676.0,552.4 L786.0,505.9 L896.0,413.0" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g><title>线程 · 并发 1 · 加速比（中位数）1.00</title><circle cx="566.0" cy="576.2" r="6.199999999999999" fill="#fcfcfb"/><circle cx="566.0" cy="576.2" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程 · 并发 2 · 加速比（中位数）2.00（4 遍范围 1.96–2.01）</title><circle cx="676.0" cy="552.4" r="6.199999999999999" fill="#fcfcfb"/><circle cx="676.0" cy="552.4" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程 · 并发 4 · 加速比（中位数）3.96（4 遍范围 3.95–4.01）</title><circle cx="786.0" cy="505.9" r="6.199999999999999" fill="#fcfcfb"/><circle cx="786.0" cy="505.9" r="4.6" fill="#2a78d6"/></g>
+<g><title>线程 · 并发 8 · 加速比（中位数）7.88（4 遍范围 7.85–7.93）</title><circle cx="896.0" cy="413.0" r="6.199999999999999" fill="#fcfcfb"/><circle cx="896.0" cy="413.0" r="4.6" fill="#2a78d6"/></g>
+<path d="M566.0,576.2 L676.0,552.5 L786.0,505.0 L896.0,411.2" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="896.0" y1="414.7625388919704" x2="896.0" y2="407.8561566618686" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="892.0" y1="414.7625388919704" x2="900.0" y2="414.7625388919704" stroke="#eb6834" stroke-width="1.6"/>
+<line x1="892.0" y1="407.8561566618686" x2="900.0" y2="407.8561566618686" stroke="#eb6834" stroke-width="1.6"/>
+<g><title>进程 · 并发 1 · 加速比（中位数）1.00</title><polygon points="566.0,568.5 573.8,576.2 566.0,584.0 558.2,576.2" fill="#fcfcfb"/><polygon points="566.0,570.2 572.0,576.2 566.0,582.2 560.0,576.2" fill="#eb6834"/></g>
+<g><title>进程 · 并发 2 · 加速比（中位数）2.00（4 遍范围 1.98–2.05）</title><polygon points="676.0,544.7 683.8,552.5 676.0,560.3 668.2,552.5" fill="#fcfcfb"/><polygon points="676.0,546.5 682.0,552.5 676.0,558.5 670.0,552.5" fill="#eb6834"/></g>
+<g><title>进程 · 并发 4 · 加速比（中位数）4.00（4 遍范围 3.99–4.03）</title><polygon points="786.0,497.2 793.8,505.0 786.0,512.8 778.2,505.0" fill="#fcfcfb"/><polygon points="786.0,499.0 792.0,505.0 786.0,511.0 780.0,505.0" fill="#eb6834"/></g>
+<g><title>进程 · 并发 8 · 加速比（中位数）7.95（4 遍范围 7.80–8.09）</title><polygon points="896.0,403.4 903.8,411.2 896.0,419.0 888.2,411.2" fill="#fcfcfb"/><polygon points="896.0,405.2 902.0,411.2 896.0,417.2 890.0,411.2" fill="#eb6834"/></g>
+<text x="906.0" y="415.1721674179955" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">8.0×</text>
+<text x="906.0" y="430.1721674179955" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">7.9×</text>
+<g><title>线程</title><circle cx="579.0" cy="422.0" r="6.199999999999999" fill="#fcfcfb"/><circle cx="579.0" cy="422.0" r="4.6" fill="#2a78d6"/></g>
+<text x="592" y="426" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">线程</text>
+<g><title>进程</title><polygon points="579.0,432.2 586.8,440.0 579.0,447.8 571.2,440.0" fill="#fcfcfb"/><polygon points="579.0,434.0 585.0,440.0 579.0,446.0 573.0,440.0" fill="#eb6834"/></g>
+<text x="592" y="444" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">进程</text>
+<text x="896" y="636" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">并发数（线程或进程）</text>
+<text x="24" y="660" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">第一遍实验里进程版 ONNX Runtime 在 n = 4、8 时明显偏低（2.7×、2.5×），后三遍是 3.8–4.0× 和 5.2–5.4×，原因没有查。</text>
+<text x="24" y="680" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">实验时机器上还有别的负载，n ≥ 4 的数字会随之波动：请看趋势和竖线范围，不要看小数。</text></svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="1000" height="520" role="img" aria-labelledby="t d"><title id="t">GIL 时间线：谁在执行 Python 字节码</title><desc id="d">两个线程 A、B 抢同一把 GIL：同一时刻只有一个线程在执行 Python 字节码；持有者到 5 ms 的切换点被要求让出，进入原生代码或 I/O 等待时会主动释放，这时另一个线程可以拿到 GIL，而原生代码与 I/O 等待本身不需要 GIL，可以和别的线程真正并行。</desc><defs><marker id="ah-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B80"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A7FD4"/></marker><marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E08A1E"/></marker><marker id="ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3E9B6B"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0504D"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E7BC4"/></marker><marker id="ah-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#26364B"/></marker></defs><rect width="1000" height="520" fill="#FFFFFF"/><text x="24" y="32" font-size="16" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">GIL 时间线：谁在执行 Python 字节码</text>
+<text x="24" y="54" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">示意图，时间不按真实比例。同一时刻只有一个线程在跑 Python 字节码；原生代码和 I/O 等待不需要 GIL。</text>
+<line x1="140" y1="92" x2="140" y2="300" stroke="#E4E4DE" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="224" y1="92" x2="224" y2="300" stroke="#E4E4DE" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="308" y1="92" x2="308" y2="300" stroke="#E4E4DE" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="392" y1="92" x2="392" y2="300" stroke="#E4E4DE" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="476" y1="92" x2="476" y2="300" stroke="#E4E4DE" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="560" y1="92" x2="560" y2="300" stroke="#E4E4DE" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="644" y1="92" x2="644" y2="300" stroke="#E4E4DE" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="728" y1="92" x2="728" y2="300" stroke="#E4E4DE" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="812" y1="92" x2="812" y2="300" stroke="#E4E4DE" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="24" y="118" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">GIL 持有者</text>
+<text x="24" y="134" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">（同一时刻只有一个）</text>
+<text x="24" y="190" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">线程 A</text>
+<text x="24" y="262" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">线程 B</text>
+<rect x="140" y="106" width="82.5" height="34" rx="5" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.4"/>
+<text x="182.0" y="127.0" font-size="11" font-weight="600" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">A</text>
+<rect x="224" y="106" width="82.5" height="34" rx="5" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.4"/>
+<text x="266.0" y="127.0" font-size="11" font-weight="600" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">B</text>
+<rect x="308" y="106" width="82.5" height="34" rx="5" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.4"/>
+<text x="350.0" y="127.0" font-size="11" font-weight="600" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">A</text>
+<rect x="392" y="106" width="166.5" height="34" rx="5" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.4"/>
+<text x="476.0" y="127.0" font-size="11" font-weight="600" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">B</text>
+<rect x="672" y="106" width="82.5" height="34" rx="5" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.4"/>
+<text x="714.0" y="127.0" font-size="11" font-weight="600" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">A</text>
+<rect x="756" y="106" width="82.5" height="34" rx="5" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.4"/>
+<text x="798.0" y="127.0" font-size="11" font-weight="600" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">B</text>
+<rect x="560" y="106" width="110.5" height="34" rx="5" fill="#F6F7F9" stroke="#B7C3D2" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="616.0" y="127.0" font-size="11" font-weight="600" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">空闲</text>
+<rect x="140" y="172" width="82.5" height="34" rx="5" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.4"/>
+<text x="182.0" y="193.0" font-size="11" font-weight="600" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Python</text>
+<rect x="224" y="172" width="82.5" height="34" rx="5" fill="#F6F7F9" stroke="#B7C3D2" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="308" y="172" width="82.5" height="34" rx="5" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.4"/>
+<text x="350.0" y="193.0" font-size="11" font-weight="600" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Python</text>
+<rect x="392" y="172" width="278.5" height="34" rx="5" fill="#D9F2E3" stroke="#1baf7a" stroke-width="1.4"/>
+<text x="532.0" y="193.0" font-size="11" font-weight="600" fill="#14664A" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">原生代码（NumPy / ctypes / ORT …）</text>
+<rect x="672" y="172" width="82.5" height="34" rx="5" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.4"/>
+<text x="714.0" y="193.0" font-size="11" font-weight="600" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Python</text>
+<rect x="756" y="172" width="82.5" height="34" rx="5" fill="#F6F7F9" stroke="#B7C3D2" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="140" y="244" width="82.5" height="34" rx="5" fill="#F6F7F9" stroke="#B7C3D2" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="224" y="244" width="82.5" height="34" rx="5" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.4"/>
+<text x="266.0" y="265.0" font-size="11" font-weight="600" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Python</text>
+<rect x="308" y="244" width="82.5" height="34" rx="5" fill="#F6F7F9" stroke="#B7C3D2" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="392" y="244" width="166.5" height="34" rx="5" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.4"/>
+<text x="476.0" y="265.0" font-size="11" font-weight="600" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Python</text>
+<rect x="560" y="244" width="194.5" height="34" rx="5" fill="#E8ECF1" stroke="#8998AA" stroke-width="1.4"/>
+<text x="658.0" y="265.0" font-size="11" font-weight="600" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">I/O 等待（网络 / 磁盘 / sleep）</text>
+<rect x="756" y="244" width="82.5" height="34" rx="5" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.4"/>
+<text x="798.0" y="265.0" font-size="11" font-weight="600" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Python</text>
+<circle cx="224" cy="88" r="10" fill="#FFFFFF" stroke="#26364B" stroke-width="1.4"/>
+<text x="224" y="92.5" font-size="12" font-weight="700" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">①</text>
+<circle cx="392" cy="88" r="10" fill="#FFFFFF" stroke="#26364B" stroke-width="1.4"/>
+<text x="392" y="92.5" font-size="12" font-weight="700" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">②</text>
+<circle cx="560" cy="88" r="10" fill="#FFFFFF" stroke="#26364B" stroke-width="1.4"/>
+<text x="560" y="92.5" font-size="12" font-weight="700" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">③</text>
+<circle cx="672" cy="88" r="10" fill="#FFFFFF" stroke="#26364B" stroke-width="1.4"/>
+<text x="672" y="92.5" font-size="12" font-weight="700" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">④</text>
+<text x="850" y="124" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">时间 →</text>
+<rect x="24" y="326" width="18.099999999999994" height="18" rx="5" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.4"/>
+<text x="52" y="339" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">线程 A 执行 Python</text>
+<rect x="214" y="326" width="18.099999999999994" height="18" rx="5" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.4"/>
+<text x="242" y="339" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">线程 B 执行 Python</text>
+<rect x="404" y="326" width="18.100000000000023" height="18" rx="5" fill="#F6F7F9" stroke="#B7C3D2" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="432" y="339" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">等待 GIL</text>
+<rect x="594" y="326" width="18.100000000000023" height="18" rx="5" fill="#D9F2E3" stroke="#1baf7a" stroke-width="1.4"/>
+<text x="622" y="339" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">原生代码（不需要 GIL）</text>
+<rect x="784" y="326" width="18.100000000000023" height="18" rx="5" fill="#E8ECF1" stroke="#8998AA" stroke-width="1.4"/>
+<text x="812" y="339" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">I/O 等待（不需要 GIL）</text>
+<text x="24" y="372" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">① 切换点：持有者连续跑满约 5 ms（sys.getswitchinterval() 实测 0.005 s），被要求让出；让给谁由操作系统决定，解释器没有自己的调度器。</text>
+<text x="24" y="398" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">② A 进入原生代码时主动释放 GIL，B 立刻拿到。能这样做的库有：NumPy 的大多数数值运算、ONNX Runtime 的 run、PyTorch 的算子、ctypes.CDLL 调用的 C 函数。</text>
+<text x="24" y="424" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">③ B 开始 I/O 等待，也释放 GIL。这时 A 在原生代码里、B 在等 I/O，GIL 空闲，两个线程都在不需要 GIL 的状态里并行。</text>
+<text x="24" y="450" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">④ A 回到 Python 字节码，重新拿 GIL。所以线程并行的前提是：大部分时间花在“不需要 GIL”的地方。</text></svg>

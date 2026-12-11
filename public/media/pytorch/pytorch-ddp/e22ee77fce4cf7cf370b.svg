@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 532" width="1000" height="532" role="img" aria-labelledby="t d"><title id="t">DDP 反向传播与梯度通信：不分桶 vs 分桶重叠（示意）</title><desc id="d">不分桶时，反向传播全部结束后才一次性 all-reduce，整段通信都暴露在关键路径上；分桶后，每个桶的梯度一就绪就异步发起 all-reduce，除最后一个桶外，其余通信都被后面层的反向计算遮住。</desc><defs><marker id="ah-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B80"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A7FD4"/></marker><marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E08A1E"/></marker><marker id="ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3E9B6B"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0504D"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E7BC4"/></marker><marker id="ah-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#26364B"/></marker></defs><rect width="1000" height="532" fill="#FFFFFF"/><text x="24" y="30" font-size="16" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">DDP 反向传播与梯度通信：不分桶 vs 分桶重叠（示意，时间不按比例）</text>
+<text x="24" y="82" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">（a）不分桶：等整个反向传播结束，再一次性 all-reduce</text>
+<text x="24" y="121" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">计算流</text>
+<text x="24" y="139" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">（反向传播）</text>
+<text x="24" y="181" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">通信流</text>
+<text x="24" y="199" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">（NCCL）</text>
+<line x1="190" y1="158" x2="960" y2="158" stroke="#E1E0D9" stroke-width="1"/>
+<rect x="200" y="96" width="300" height="50" rx="6" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.6"/>
+<text x="350.0" y="125.5" font-size="12.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">反向传播：全部层</text>
+<rect x="500" y="158" width="180" height="50" rx="6" fill="#FFE1DE" stroke="#e34948" stroke-width="1.6"/>
+<text x="590.0" y="187.5" font-size="12.5" font-weight="700" fill="#9B2F2B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">all-reduce：全部梯度</text>
+<rect x="680" y="96" width="34" height="50" rx="6" fill="#F1F3F6" stroke="#8998AA" stroke-width="1.6"/>
+<text x="697.0" y="125.5" font-size="11.5" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">opt</text>
+<path d="M500,148 L500,157" fill="none" stroke="#5B6B80" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<line x1="714" y1="90" x2="714" y2="214" stroke="#5B6B80" stroke-width="1.4"/>
+<text x="722" y="152" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">一步结束</text>
+<text x="24" y="282" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">（b）分桶：桶一就绪就异步发起，通信藏在后面层的反向计算里</text>
+<text x="24" y="321" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">计算流</text>
+<text x="24" y="339" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">（反向传播）</text>
+<text x="24" y="381" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">通信流</text>
+<text x="24" y="399" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">（NCCL）</text>
+<line x1="190" y1="358" x2="960" y2="358" stroke="#E1E0D9" stroke-width="1"/>
+<rect x="200" y="296" width="98" height="50" rx="6" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.6"/>
+<text x="249.0" y="325.5" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">桶 0（最后几层）</text>
+<rect x="300" y="296" width="98" height="50" rx="6" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.6"/>
+<text x="349.0" y="325.5" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">桶 1（中间层）</text>
+<rect x="400" y="296" width="98" height="50" rx="6" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.6"/>
+<text x="449.0" y="325.5" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">桶 2（最前几层）</text>
+<rect x="300" y="358" width="58" height="50" rx="6" fill="#D9F2E3" stroke="#1baf7a" stroke-width="1.6"/>
+<text x="329.0" y="387.5" font-size="12" font-weight="700" fill="#14664A" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">AR 0</text>
+<rect x="400" y="358" width="58" height="50" rx="6" fill="#D9F2E3" stroke="#1baf7a" stroke-width="1.6"/>
+<text x="429.0" y="387.5" font-size="12" font-weight="700" fill="#14664A" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">AR 1</text>
+<rect x="500" y="358" width="58" height="50" rx="6" fill="#FFE1DE" stroke="#e34948" stroke-width="1.6"/>
+<text x="529.0" y="387.5" font-size="12" font-weight="700" fill="#9B2F2B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">AR 2</text>
+<rect x="558" y="296" width="34" height="50" rx="6" fill="#F1F3F6" stroke="#8998AA" stroke-width="1.6"/>
+<text x="575.0" y="325.5" font-size="11.5" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">opt</text>
+<path d="M298,348 L298,357" fill="none" stroke="#5B6B80" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<path d="M398,348 L398,357" fill="none" stroke="#5B6B80" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<path d="M498,348 L498,357" fill="none" stroke="#5B6B80" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<text x="300" y="424" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">↑ autograd hook：桶内梯度全部算完，立即异步发起</text>
+<line x1="592" y1="290" x2="592" y2="414" stroke="#5B6B80" stroke-width="1.4"/>
+<text x="600" y="352" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">一步结束</text>
+<line x1="592" y1="236" x2="714" y2="236" stroke="#e34948" stroke-width="2"/>
+<line x1="592" y1="230" x2="592" y2="242" stroke="#e34948" stroke-width="2"/>
+<line x1="714" y1="230" x2="714" y2="242" stroke="#e34948" stroke-width="2"/>
+<text x="653.0" y="256" font-size="12" font-weight="700" fill="#9B2F2B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">分桶省下的时间</text>
+<rect x="24" y="462" width="18" height="14" rx="3" fill="#DCEBFF" stroke="#2a78d6" stroke-width="1.3"/>
+<text x="33.0" y="473.7" font-size="13" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif"></text>
+<text x="48" y="474" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">计算（反向传播）</text>
+<rect x="172.0" y="462" width="18" height="14" rx="3" fill="#D9F2E3" stroke="#1baf7a" stroke-width="1.3"/>
+<text x="181.0" y="473.7" font-size="13" font-weight="700" fill="#14664A" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif"></text>
+<text x="196.0" y="474" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">通信，被后面层的计算遮住</text>
+<rect x="368.0" y="462" width="18" height="14" rx="3" fill="#FFE1DE" stroke="#e34948" stroke-width="1.3"/>
+<text x="377.0" y="473.7" font-size="13" font-weight="700" fill="#9B2F2B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif"></text>
+<text x="392.0" y="474" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">通信，暴露在关键路径上</text>
+<rect x="552.0" y="462" width="18" height="14" rx="3" fill="#F1F3F6" stroke="#8998AA" stroke-width="1.3"/>
+<text x="561.0" y="473.7" font-size="13" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif"></text>
+<text x="576.0" y="474" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">优化器更新</text>
+<text x="24" y="502" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">要点：重叠只能藏住“后面层还要计算”的那段通信；最后一个桶永远暴露。计算比通信短得多时（例如跨机 TCP 上的大梯度），几乎藏不住。</text></svg>

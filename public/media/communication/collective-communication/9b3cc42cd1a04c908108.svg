@@ -1,0 +1,311 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 628" width="1000" height="628" role="img" aria-labelledby="t d"><title id="t">Ring All-Reduce：4 张卡、4 个数据块的逐步状态</title><desc id="d">先做 3 步 Scatter-Reduce，每步每张卡把一块发给环上的下一张卡并由对方累加，结束时每张卡拥有一块完整的总和；再做 3 步 All-Gather，每步把完整的块沿环传下去并覆盖，结束时每张卡都拥有全部 4 块完整总和。</desc><defs><marker id="ah-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B80"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A7FD4"/></marker><marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E08A1E"/></marker><marker id="ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3E9B6B"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0504D"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E7BC4"/></marker><marker id="ah-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#26364B"/></marker></defs><rect width="1000" height="628" fill="#FFFFFF"/><text x="24" y="32" font-size="16" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Ring All-Reduce：4 张卡、4 个数据块的逐步状态</text>
+<text x="24" y="54" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">格子里的字母 = 这一块目前累加了哪几张卡的数据（a = GPU 0，b = GPU 1 …）；粗边框 = 这一步刚写入的块；金色 = 已是 4 张卡的完整总和。</text>
+<rect x="18" y="70" width="964" height="262" rx="12" fill="#F7FAFD" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="34" y="94" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">阶段 1　Scatter-Reduce：接收后累加（共 N−1 = 3 步）</text>
+<text x="34" y="112" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">第 s 步（从 0 起）：GPU i 把 chunk (i − s) mod 4 发给 GPU i+1，对方把它加到自己的同号块上</text>
+<text x="24" y="150" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">初始：每卡持有自己的 4 块</text>
+<text x="93.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c0</text>
+<text x="139.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c1</text>
+<text x="185.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c2</text>
+<text x="231.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c3</text>
+<text x="62" y="196.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 0</text>
+<rect x="70" y="178" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="93.0" y="196.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">a</text>
+<rect x="116" y="178" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="139.0" y="196.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">a</text>
+<rect x="162" y="178" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="185.0" y="196.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">a</text>
+<rect x="208" y="178" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="231.0" y="196.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">a</text>
+<text x="62" y="224.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 1</text>
+<rect x="70" y="206" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="93.0" y="224.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">b</text>
+<rect x="116" y="206" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="139.0" y="224.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">b</text>
+<rect x="162" y="206" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="185.0" y="224.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">b</text>
+<rect x="208" y="206" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="231.0" y="224.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">b</text>
+<text x="62" y="252.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 2</text>
+<rect x="70" y="234" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="93.0" y="252.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c</text>
+<rect x="116" y="234" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="139.0" y="252.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c</text>
+<rect x="162" y="234" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="185.0" y="252.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c</text>
+<rect x="208" y="234" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="231.0" y="252.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c</text>
+<text x="62" y="280.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 3</text>
+<rect x="70" y="262" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="93.0" y="280.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">d</text>
+<rect x="116" y="262" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="139.0" y="280.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">d</text>
+<rect x="162" y="262" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="185.0" y="280.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">d</text>
+<rect x="208" y="262" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="231.0" y="280.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">d</text>
+<text x="24" y="308" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">每卡都还是自己的数据</text>
+<text x="262" y="150" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Scatter-Reduce 第 1 步后</text>
+<text x="331.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c0</text>
+<text x="377.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c1</text>
+<text x="423.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c2</text>
+<text x="469.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c3</text>
+<text x="300" y="196.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 0</text>
+<rect x="308" y="178" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="331.0" y="196.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">a</text>
+<rect x="354" y="178" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="377.0" y="196.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">a</text>
+<rect x="400" y="178" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="423.0" y="196.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">a</text>
+<rect x="446" y="178" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#26364B" stroke-width="2.6"/>
+<text x="469.0" y="196.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">ad</text>
+<text x="300" y="224.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 1</text>
+<rect x="308" y="206" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#26364B" stroke-width="2.6"/>
+<text x="331.0" y="224.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">ab</text>
+<rect x="354" y="206" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="377.0" y="224.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">b</text>
+<rect x="400" y="206" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="423.0" y="224.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">b</text>
+<rect x="446" y="206" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="469.0" y="224.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">b</text>
+<text x="300" y="252.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 2</text>
+<rect x="308" y="234" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="331.0" y="252.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c</text>
+<rect x="354" y="234" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#26364B" stroke-width="2.6"/>
+<text x="377.0" y="252.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">bc</text>
+<rect x="400" y="234" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="423.0" y="252.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c</text>
+<rect x="446" y="234" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="469.0" y="252.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c</text>
+<text x="300" y="280.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 3</text>
+<rect x="308" y="262" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="331.0" y="280.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">d</text>
+<rect x="354" y="262" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="377.0" y="280.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">d</text>
+<rect x="400" y="262" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#26364B" stroke-width="2.6"/>
+<text x="423.0" y="280.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">cd</text>
+<rect x="446" y="262" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="469.0" y="280.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">d</text>
+<text x="262" y="308" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">发送：G0:c0 G1:c1 G2:c2 G3:c3</text>
+<text x="500" y="150" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Scatter-Reduce 第 2 步后</text>
+<text x="569.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c0</text>
+<text x="615.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c1</text>
+<text x="661.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c2</text>
+<text x="707.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c3</text>
+<text x="538" y="196.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 0</text>
+<rect x="546" y="178" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="569.0" y="196.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">a</text>
+<rect x="592" y="178" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="615.0" y="196.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">a</text>
+<rect x="638" y="178" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#26364B" stroke-width="2.6"/>
+<text x="661.0" y="196.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">acd</text>
+<rect x="684" y="178" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="707.0" y="196.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">ad</text>
+<text x="538" y="224.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 1</text>
+<rect x="546" y="206" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="569.0" y="224.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">ab</text>
+<rect x="592" y="206" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="615.0" y="224.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">b</text>
+<rect x="638" y="206" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="661.0" y="224.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">b</text>
+<rect x="684" y="206" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#26364B" stroke-width="2.6"/>
+<text x="707.0" y="224.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abd</text>
+<text x="538" y="252.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 2</text>
+<rect x="546" y="234" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#26364B" stroke-width="2.6"/>
+<text x="569.0" y="252.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abc</text>
+<rect x="592" y="234" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="615.0" y="252.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">bc</text>
+<rect x="638" y="234" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="661.0" y="252.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c</text>
+<rect x="684" y="234" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="707.0" y="252.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c</text>
+<text x="538" y="280.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 3</text>
+<rect x="546" y="262" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="569.0" y="280.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">d</text>
+<rect x="592" y="262" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#26364B" stroke-width="2.6"/>
+<text x="615.0" y="280.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">bcd</text>
+<rect x="638" y="262" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="661.0" y="280.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">cd</text>
+<rect x="684" y="262" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="707.0" y="280.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">d</text>
+<text x="500" y="308" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">发送：G0:c3 G1:c0 G2:c1 G3:c2</text>
+<text x="738" y="150" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Scatter-Reduce 第 3 步后</text>
+<text x="807.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c0</text>
+<text x="853.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c1</text>
+<text x="899.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c2</text>
+<text x="945.0" y="172" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c3</text>
+<text x="776" y="196.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 0</text>
+<rect x="784" y="178" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="807.0" y="196.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">a</text>
+<rect x="830" y="178" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="853.0" y="196.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="876" y="178" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="899.0" y="196.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">acd</text>
+<rect x="922" y="178" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="945.0" y="196.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">ad</text>
+<text x="776" y="224.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 1</text>
+<rect x="784" y="206" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="807.0" y="224.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">ab</text>
+<rect x="830" y="206" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="853.0" y="224.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">b</text>
+<rect x="876" y="206" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="899.0" y="224.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="922" y="206" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="945.0" y="224.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abd</text>
+<text x="776" y="252.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 2</text>
+<rect x="784" y="234" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="807.0" y="252.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abc</text>
+<rect x="830" y="234" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="853.0" y="252.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">bc</text>
+<rect x="876" y="234" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="899.0" y="252.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c</text>
+<rect x="922" y="234" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="945.0" y="252.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<text x="776" y="280.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 3</text>
+<rect x="784" y="262" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="807.0" y="280.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="830" y="262" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="853.0" y="280.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">bcd</text>
+<rect x="876" y="262" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="899.0" y="280.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">cd</text>
+<rect x="922" y="262" width="46" height="28" rx="3" fill="#F1F3F6" stroke="#B7C3D2" stroke-width="1.1"/>
+<text x="945.0" y="280.0" font-size="12" font-weight="700" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">d</text>
+<text x="738" y="308" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">发送：G0:c2 G1:c3 G2:c0 G3:c1</text>
+<text x="738" y="323" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">GPU i 拥有完整的 chunk (i+1) mod 4</text>
+<rect x="18" y="346" width="964" height="262" rx="12" fill="#FFFDF3" stroke="#E8D8A0" stroke-width="1.2"/>
+<text x="34" y="370" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">阶段 2　All-Gather：接收后覆盖（共 N−1 = 3 步）</text>
+<text x="34" y="388" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">第 t 步（从 0 起）：GPU i 把 chunk (i + 1 − t) mod 4 发给 GPU i+1，对方直接覆盖，不再相加</text>
+<text x="24" y="426" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">All-Gather 第 1 步后</text>
+<text x="93.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c0</text>
+<text x="139.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c1</text>
+<text x="185.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c2</text>
+<text x="231.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c3</text>
+<text x="62" y="472.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 0</text>
+<rect x="70" y="454" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="93.0" y="472.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="116" y="454" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="139.0" y="472.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="162" y="454" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="185.0" y="472.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">acd</text>
+<rect x="208" y="454" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="231.0" y="472.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">ad</text>
+<text x="62" y="500.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 1</text>
+<rect x="70" y="482" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="93.0" y="500.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">ab</text>
+<rect x="116" y="482" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="139.0" y="500.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="162" y="482" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="185.0" y="500.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="208" y="482" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="231.0" y="500.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abd</text>
+<text x="62" y="528.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 2</text>
+<rect x="70" y="510" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="93.0" y="528.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abc</text>
+<rect x="116" y="510" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="139.0" y="528.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">bc</text>
+<rect x="162" y="510" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="185.0" y="528.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="208" y="510" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="231.0" y="528.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<text x="62" y="556.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 3</text>
+<rect x="70" y="538" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="93.0" y="556.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="116" y="538" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="139.0" y="556.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">bcd</text>
+<rect x="162" y="538" width="46" height="28" rx="3" fill="#D6E6FA" stroke="#7FA8DD" stroke-width="1.1"/>
+<text x="185.0" y="556.0" font-size="12" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">cd</text>
+<rect x="208" y="538" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="231.0" y="556.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<text x="24" y="584" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">发送：G0:c1 G1:c2 G2:c3 G3:c0</text>
+<text x="262" y="426" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">All-Gather 第 2 步后</text>
+<text x="331.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c0</text>
+<text x="377.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c1</text>
+<text x="423.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c2</text>
+<text x="469.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c3</text>
+<text x="300" y="472.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 0</text>
+<rect x="308" y="454" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="331.0" y="472.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="354" y="454" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="377.0" y="472.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="400" y="454" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="423.0" y="472.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">acd</text>
+<rect x="446" y="454" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="469.0" y="472.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<text x="300" y="500.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 1</text>
+<rect x="308" y="482" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="331.0" y="500.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="354" y="482" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="377.0" y="500.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="400" y="482" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="423.0" y="500.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="446" y="482" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="469.0" y="500.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abd</text>
+<text x="300" y="528.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 2</text>
+<rect x="308" y="510" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="331.0" y="528.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abc</text>
+<rect x="354" y="510" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="377.0" y="528.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="400" y="510" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="423.0" y="528.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="446" y="510" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="469.0" y="528.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<text x="300" y="556.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 3</text>
+<rect x="308" y="538" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="331.0" y="556.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="354" y="538" width="46" height="28" rx="3" fill="#A9CBF5" stroke="#4A7FD4" stroke-width="1.1"/>
+<text x="377.0" y="556.0" font-size="12" font-weight="700" fill="#173F7A" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">bcd</text>
+<rect x="400" y="538" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="423.0" y="556.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="446" y="538" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="469.0" y="556.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<text x="262" y="584" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">发送：G0:c0 G1:c1 G2:c2 G3:c3</text>
+<text x="500" y="426" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">All-Gather 第 3 步后</text>
+<text x="569.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c0</text>
+<text x="615.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c1</text>
+<text x="661.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c2</text>
+<text x="707.0" y="448" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">c3</text>
+<text x="538" y="472.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 0</text>
+<rect x="546" y="454" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="569.0" y="472.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="592" y="454" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="615.0" y="472.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="638" y="454" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="661.0" y="472.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="684" y="454" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="707.0" y="472.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<text x="538" y="500.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 1</text>
+<rect x="546" y="482" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="569.0" y="500.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="592" y="482" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="615.0" y="500.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="638" y="482" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="661.0" y="500.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="684" y="482" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="707.0" y="500.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<text x="538" y="528.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 2</text>
+<rect x="546" y="510" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="569.0" y="528.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="592" y="510" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="615.0" y="528.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="638" y="510" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="661.0" y="528.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="684" y="510" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="707.0" y="528.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<text x="538" y="556.0" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">GPU 3</text>
+<rect x="546" y="538" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="569.0" y="556.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="592" y="538" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#26364B" stroke-width="2.6"/>
+<text x="615.0" y="556.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="638" y="538" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="661.0" y="556.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<rect x="684" y="538" width="46" height="28" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.1"/>
+<text x="707.0" y="556.0" font-size="12" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">abcd</text>
+<text x="500" y="584" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">发送：G0:c3 G1:c0 G2:c1 G3:c2</text>
+<text x="500" y="599" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">每张卡都有全部 4 块完整总和</text>
+<rect x="738" y="414" width="230" height="158" rx="10" fill="#FFFFFF" stroke="#8998AA" stroke-width="1.4"/>
+<text x="752" y="438" font-size="13" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">代价（K = 每卡梯度总量）</text>
+<text x="752" y="462" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">步数：2(N−1) = 6</text>
+<text x="752" y="481" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">每步每卡发送：K / N</text>
+<text x="752" y="500" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">单卡共发送：2(N−1)/N · K = 1.5 K</text>
+<text x="752" y="519" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">N 很大时趋近 2K，与 N 无关</text>
+<text x="752" y="538" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">→ 带宽最优；延迟随 N 线性增长</text></svg>

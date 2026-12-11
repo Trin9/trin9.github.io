@@ -1,0 +1,360 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 904" width="1000" height="904" role="img" aria-labelledby="t d"><title id="t">集合通信的 8 个原语：4 个 rank 上的数据在操作前后的变化</title><desc id="d">Broadcast、Reduce、Scatter、Gather、AllGather、ReduceScatter、AllReduce、AllToAll 在 4 个 rank 上的输入与输出。字母表示数据来自哪个 rank，数字表示块编号，Σ 表示求和后的结果；AllReduce 等价于 ReduceScatter 后接 AllGather。</desc><defs><marker id="ah-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B80"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A7FD4"/></marker><marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E08A1E"/></marker><marker id="ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3E9B6B"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0504D"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E7BC4"/></marker><marker id="ah-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#26364B"/></marker></defs><rect width="1000" height="904" fill="#FFFFFF"/><text x="24" y="32" font-size="16" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">集合通信的 8 个原语（N = 4 个 rank）</text>
+<text x="24" y="54" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">每个 rank 的缓冲区画成一行。字母 = 数据来自哪个 rank（a = rank 0，b = rank 1 …），数字 = 块编号，Σ = 求和后的结果。</text>
+<text x="24" y="94" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Broadcast　广播</text>
+<text x="24" y="113" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">root（rank 0）的数据复制给所有 rank</text>
+<text x="44" y="142.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="52" y="128" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="69.0" y="142.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<text x="44" y="167.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="52" y="153" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="44" y="192.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="52" y="178" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="44" y="217.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="52" y="203" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M100,174 L136,174" fill="none" stroke="#5B6B80" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<text x="278" y="142.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="286" y="128" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="142.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<text x="278" y="167.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="286" y="153" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="167.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<text x="278" y="192.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="286" y="178" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="192.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<text x="278" y="217.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="286" y="203" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="217.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<text x="24" y="246" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">用在：DDP 启动时广播参数、每步 forward 前广播 buffers</text>
+<text x="512" y="94" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Reduce　归约</text>
+<text x="512" y="113" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">所有 rank 的数据求和，结果只给 root</text>
+<text x="532" y="142.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="540" y="128" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="557.0" y="142.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<text x="532" y="167.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="540" y="153" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="557.0" y="167.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b</text>
+<text x="532" y="192.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="540" y="178" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="557.0" y="192.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c</text>
+<text x="532" y="217.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="540" y="203" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="557.0" y="217.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d</text>
+<path d="M588,174 L624,174" fill="none" stroke="#5B6B80" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<text x="766" y="142.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="774" y="128" width="34" height="20" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.2"/>
+<text x="791.0" y="142.0" font-size="11.5" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Σ</text>
+<text x="766" y="167.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="774" y="153" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2" opacity="0.42"/>
+<text x="791.0" y="167.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif" opacity="0.42">b</text>
+<text x="766" y="192.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="774" y="178" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2" opacity="0.42"/>
+<text x="791.0" y="192.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif" opacity="0.42">c</text>
+<text x="766" y="217.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="774" y="203" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2" opacity="0.42"/>
+<text x="791.0" y="217.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif" opacity="0.42">d</text>
+<text x="512" y="246" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">用在：把指标汇总到 rank 0</text>
+<text x="24" y="286" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Scatter　散射</text>
+<text x="24" y="305" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">root 的数据切成 4 块，每个 rank 拿 1 块</text>
+<text x="44" y="334.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="52" y="320" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="69.0" y="334.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a0</text>
+<rect x="88" y="320" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="105.0" y="334.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a1</text>
+<rect x="124" y="320" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="141.0" y="334.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a2</text>
+<rect x="160" y="320" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="177.0" y="334.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a3</text>
+<text x="44" y="359.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="52" y="345" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="88" y="345" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="124" y="345" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="160" y="345" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="44" y="384.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="52" y="370" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="88" y="370" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="124" y="370" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="160" y="370" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="44" y="409.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="52" y="395" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="88" y="395" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="124" y="395" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="160" y="395" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M208,366 L244,366" fill="none" stroke="#5B6B80" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<text x="278" y="334.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="286" y="320" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="334.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a0</text>
+<text x="278" y="359.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="286" y="345" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="359.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a1</text>
+<text x="278" y="384.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="286" y="370" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="384.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a2</text>
+<text x="278" y="409.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="286" y="395" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="409.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a3</text>
+<text x="24" y="438" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">用在：把一批数据从 rank 0 分发出去</text>
+<text x="512" y="286" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Gather　收集</text>
+<text x="512" y="305" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">各 rank 的数据拼接到 root</text>
+<text x="532" y="334.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="540" y="320" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="557.0" y="334.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<text x="532" y="359.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="540" y="345" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="557.0" y="359.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b</text>
+<text x="532" y="384.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="540" y="370" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="557.0" y="384.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c</text>
+<text x="532" y="409.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="540" y="395" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="557.0" y="409.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d</text>
+<path d="M588,366 L624,366" fill="none" stroke="#5B6B80" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<text x="766" y="334.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="774" y="320" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="791.0" y="334.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<rect x="810" y="320" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="827.0" y="334.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b</text>
+<rect x="846" y="320" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="863.0" y="334.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c</text>
+<rect x="882" y="320" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="899.0" y="334.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d</text>
+<text x="766" y="359.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="774" y="345" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="810" y="345" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="846" y="345" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="882" y="345" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="766" y="384.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="774" y="370" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="810" y="370" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="846" y="370" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="882" y="370" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="766" y="409.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="774" y="395" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="810" y="395" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="846" y="395" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="882" y="395" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="512" y="438" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">用在：把各卡的结果收集到 rank 0</text>
+<text x="24" y="478" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">AllGather　全收集</text>
+<text x="24" y="497" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">各 rank 的数据拼接，所有 rank 都拿到完整结果</text>
+<text x="44" y="526.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="52" y="512" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="69.0" y="526.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<text x="44" y="551.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="52" y="537" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="69.0" y="551.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b</text>
+<text x="44" y="576.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="52" y="562" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="69.0" y="576.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c</text>
+<text x="44" y="601.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="52" y="587" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="69.0" y="601.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d</text>
+<path d="M100,558 L136,558" fill="none" stroke="#5B6B80" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<text x="278" y="526.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="286" y="512" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="526.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<rect x="322" y="512" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="339.0" y="526.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b</text>
+<rect x="358" y="512" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="375.0" y="526.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c</text>
+<rect x="394" y="512" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="411.0" y="526.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d</text>
+<text x="278" y="551.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="286" y="537" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="551.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<rect x="322" y="537" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="339.0" y="551.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b</text>
+<rect x="358" y="537" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="375.0" y="551.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c</text>
+<rect x="394" y="537" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="411.0" y="551.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d</text>
+<text x="278" y="576.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="286" y="562" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="576.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<rect x="322" y="562" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="339.0" y="576.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b</text>
+<rect x="358" y="562" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="375.0" y="576.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c</text>
+<rect x="394" y="562" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="411.0" y="576.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d</text>
+<text x="278" y="601.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="286" y="587" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="303.0" y="601.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<rect x="322" y="587" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="339.0" y="601.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b</text>
+<rect x="358" y="587" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="375.0" y="601.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c</text>
+<rect x="394" y="587" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="411.0" y="601.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d</text>
+<text x="24" y="630" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">用在：FSDP / ZeRO-3 取回被切开的参数</text>
+<text x="512" y="478" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">ReduceScatter　归约散射</text>
+<text x="512" y="497" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">先逐块求和，再把第 j 块的和交给 rank j</text>
+<text x="532" y="526.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="540" y="512" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="557.0" y="526.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a0</text>
+<rect x="576" y="512" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="593.0" y="526.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a1</text>
+<rect x="612" y="512" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="629.0" y="526.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a2</text>
+<rect x="648" y="512" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="665.0" y="526.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a3</text>
+<text x="532" y="551.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="540" y="537" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="557.0" y="551.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b0</text>
+<rect x="576" y="537" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="593.0" y="551.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b1</text>
+<rect x="612" y="537" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="629.0" y="551.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b2</text>
+<rect x="648" y="537" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="665.0" y="551.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b3</text>
+<text x="532" y="576.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="540" y="562" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="557.0" y="576.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c0</text>
+<rect x="576" y="562" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="593.0" y="576.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c1</text>
+<rect x="612" y="562" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="629.0" y="576.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c2</text>
+<rect x="648" y="562" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="665.0" y="576.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c3</text>
+<text x="532" y="601.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="540" y="587" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="557.0" y="601.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d0</text>
+<rect x="576" y="587" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="593.0" y="601.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d1</text>
+<rect x="612" y="587" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="629.0" y="601.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d2</text>
+<rect x="648" y="587" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="665.0" y="601.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d3</text>
+<path d="M696,558 L732,558" fill="none" stroke="#5B6B80" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<text x="766" y="526.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="774" y="512" width="34" height="20" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.2"/>
+<text x="791.0" y="526.0" font-size="11.5" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Σ0</text>
+<text x="766" y="551.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="774" y="537" width="34" height="20" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.2"/>
+<text x="791.0" y="551.0" font-size="11.5" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Σ1</text>
+<text x="766" y="576.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="774" y="562" width="34" height="20" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.2"/>
+<text x="791.0" y="576.0" font-size="11.5" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Σ2</text>
+<text x="766" y="601.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="774" y="587" width="34" height="20" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.2"/>
+<text x="791.0" y="601.0" font-size="11.5" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Σ3</text>
+<text x="512" y="630" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">用在：FSDP / ZeRO 的梯度；张量并行 + 序列并行</text>
+<text x="24" y="670" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">AllReduce　全归约</text>
+<text x="24" y="689" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">求和，结果给所有 rank　= ReduceScatter + AllGather</text>
+<text x="44" y="718.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="52" y="704" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="69.0" y="718.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a</text>
+<text x="44" y="743.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="52" y="729" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="69.0" y="743.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b</text>
+<text x="44" y="768.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="52" y="754" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="69.0" y="768.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c</text>
+<text x="44" y="793.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="52" y="779" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="69.0" y="793.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d</text>
+<path d="M100,750 L136,750" fill="none" stroke="#5B6B80" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<text x="278" y="718.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="286" y="704" width="34" height="20" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.2"/>
+<text x="303.0" y="718.0" font-size="11.5" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Σ</text>
+<text x="278" y="743.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="286" y="729" width="34" height="20" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.2"/>
+<text x="303.0" y="743.0" font-size="11.5" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Σ</text>
+<text x="278" y="768.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="286" y="754" width="34" height="20" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.2"/>
+<text x="303.0" y="768.0" font-size="11.5" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Σ</text>
+<text x="278" y="793.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="286" y="779" width="34" height="20" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.2"/>
+<text x="303.0" y="793.0" font-size="11.5" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Σ</text>
+<text x="24" y="822" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">用在：DDP 的梯度同步；张量并行每层的激活</text>
+<text x="512" y="670" font-size="14.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">AllToAll　全交换</text>
+<text x="512" y="689" font-size="12.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">rank i 的第 j 块发给 rank j（相当于转置）</text>
+<text x="532" y="718.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="540" y="704" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="557.0" y="718.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a0</text>
+<rect x="576" y="704" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="593.0" y="718.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a1</text>
+<rect x="612" y="704" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="629.0" y="718.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a2</text>
+<rect x="648" y="704" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="665.0" y="718.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a3</text>
+<text x="532" y="743.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="540" y="729" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="557.0" y="743.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b0</text>
+<rect x="576" y="729" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="593.0" y="743.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b1</text>
+<rect x="612" y="729" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="629.0" y="743.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b2</text>
+<rect x="648" y="729" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="665.0" y="743.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b3</text>
+<text x="532" y="768.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="540" y="754" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="557.0" y="768.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c0</text>
+<rect x="576" y="754" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="593.0" y="768.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c1</text>
+<rect x="612" y="754" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="629.0" y="768.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c2</text>
+<rect x="648" y="754" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="665.0" y="768.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c3</text>
+<text x="532" y="793.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="540" y="779" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="557.0" y="793.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d0</text>
+<rect x="576" y="779" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="593.0" y="793.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d1</text>
+<rect x="612" y="779" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="629.0" y="793.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d2</text>
+<rect x="648" y="779" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="665.0" y="793.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d3</text>
+<path d="M696,750 L732,750" fill="none" stroke="#5B6B80" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-slate)"/>
+<text x="766" y="718.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r0</text>
+<rect x="774" y="704" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="791.0" y="718.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a0</text>
+<rect x="810" y="704" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="827.0" y="718.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b0</text>
+<rect x="846" y="704" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="863.0" y="718.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c0</text>
+<rect x="882" y="704" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="899.0" y="718.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d0</text>
+<text x="766" y="743.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r1</text>
+<rect x="774" y="729" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="791.0" y="743.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a1</text>
+<rect x="810" y="729" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="827.0" y="743.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b1</text>
+<rect x="846" y="729" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="863.0" y="743.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c1</text>
+<rect x="882" y="729" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="899.0" y="743.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d1</text>
+<text x="766" y="768.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r2</text>
+<rect x="774" y="754" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="791.0" y="768.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a2</text>
+<rect x="810" y="754" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="827.0" y="768.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b2</text>
+<rect x="846" y="754" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="863.0" y="768.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c2</text>
+<rect x="882" y="754" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="899.0" y="768.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d2</text>
+<text x="766" y="793.0" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="end" font-family="'SF Mono','Menlo','Consolas','Liberation Mono',monospace">r3</text>
+<rect x="774" y="779" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="791.0" y="793.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a3</text>
+<rect x="810" y="779" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="827.0" y="793.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b3</text>
+<rect x="846" y="779" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="863.0" y="793.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c3</text>
+<rect x="882" y="779" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="899.0" y="793.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d3</text>
+<text x="512" y="822" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">用在：MoE 专家并行的 dispatch / combine</text>
+<rect x="24" y="850" width="34" height="20" rx="3" fill="#DCEBFF" stroke="#4A7FD4" stroke-width="1.2"/>
+<text x="41.0" y="864.0" font-size="11.5" font-weight="700" fill="#1F4E99" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">a0</text>
+<text x="66" y="865" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">来自 rank 0</text>
+<rect x="154" y="850" width="34" height="20" rx="3" fill="#FFE9CC" stroke="#E08A1E" stroke-width="1.2"/>
+<text x="171.0" y="864.0" font-size="11.5" font-weight="700" fill="#8A4F08" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">b0</text>
+<text x="196" y="865" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">来自 rank 1</text>
+<rect x="284" y="850" width="34" height="20" rx="3" fill="#D9F2E3" stroke="#3E9B6B" stroke-width="1.2"/>
+<text x="301.0" y="864.0" font-size="11.5" font-weight="700" fill="#1F6B45" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">c0</text>
+<text x="326" y="865" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">来自 rank 2</text>
+<rect x="414" y="850" width="34" height="20" rx="3" fill="#EDE8FA" stroke="#8E7BC4" stroke-width="1.2"/>
+<text x="431.0" y="864.0" font-size="11.5" font-weight="700" fill="#4B3A86" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">d0</text>
+<text x="456" y="865" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">来自 rank 3</text>
+<rect x="544" y="850" width="34" height="20" rx="3" fill="#FFF1B8" stroke="#C9A227" stroke-width="1.2"/>
+<text x="561.0" y="864.0" font-size="11.5" font-weight="700" fill="#7A5F00" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Σ</text>
+<text x="586" y="865" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">求和后的结果</text>
+<rect x="814" y="850" width="34" height="20" rx="3" fill="none" stroke="#B7C3D2" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="856" y="865" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">该位置没有有效数据</text></svg>

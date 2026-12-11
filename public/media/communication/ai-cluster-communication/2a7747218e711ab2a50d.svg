@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 642" width="1000" height="642" role="img" aria-labelledby="t d"><title id="t">带宽阶梯：互联规格与本项目实测的对比（GB/s，对数坐标）</title><desc id="d">NVLink 单卡带宽（单向）从 V100 的 150 GB/s 到 B200 的 900 GB/s；PCIe 4.0/5.0 x16 约 32/64 GB/s；网卡从 10 GbE 的 1.25 GB/s 到 400 Gb/s 的 50 GB/s。本项目实测：机内 NCCL busbw 约 121 GB/s，跨机 NCCL busbw 约 1.98 GB/s，裸 TCP 单流约 1.13 GB/s、多流约 2.26 GB/s，跨机只相当于 10–25 GbE 的水平。</desc><defs><marker id="ah-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B80"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A7FD4"/></marker><marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E08A1E"/></marker><marker id="ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3E9B6B"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0504D"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E7BC4"/></marker><marker id="ah-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#26364B"/></marker></defs><rect width="1000" height="642" fill="#FFFFFF"/><text x="24" y="30" font-size="16" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">带宽阶梯：从 NVLink 到以太网，差近两个数量级</text>
+<text x="24" y="52" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">横轴：GB/s，对数坐标。规格值是单向线速率（NVLink 为单卡所有链路之和）；busbw 是按 nccl-tests 的口径折算出的每卡有效带宽（取 495 MB 消息），Ring 下约等于链路速率，可以和链路带宽对比。</text>
+<g><title>规格</title><circle cx="30.0" cy="80.0" r="7.0" fill="#fcfcfb"/><circle cx="30.0" cy="80.0" r="5.2" fill="#2a78d6"/></g>
+<text x="44" y="84" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">规格（理论线速率，单向）</text>
+<g><title>实测</title><polygon points="240.0,71.4 248.6,80.0 240.0,88.6 231.4,80.0" fill="#fcfcfb"/><polygon points="240.0,73.4 246.6,80.0 240.0,86.6 233.4,80.0" fill="#eb6834"/></g>
+<text x="256" y="84" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">本项目实测（训练机 A / B，torch 2.2.0a0 / NCCL 2.19.3）</text>
+<line x1="330.0" y1="104" x2="330.0" y2="558" stroke="#E4E4DE" stroke-width="1"/>
+<text x="330.0" y="576" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">1</text>
+<line x1="516.6666666666666" y1="104" x2="516.6666666666666" y2="558" stroke="#E4E4DE" stroke-width="1"/>
+<text x="516.6666666666666" y="576" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">10</text>
+<line x1="703.3333333333333" y1="104" x2="703.3333333333333" y2="558" stroke="#E4E4DE" stroke-width="1"/>
+<text x="703.3333333333333" y="576" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">100</text>
+<line x1="890.0" y1="104" x2="890.0" y2="558" stroke="#E4E4DE" stroke-width="1"/>
+<text x="890.0" y="576" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">1000</text>
+<text x="610.0" y="596" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">GB/s（对数坐标）</text>
+<line x1="330" y1="558" x2="890" y2="558" stroke="#8998AA" stroke-width="1.2"/>
+<line x1="330" y1="124" x2="890" y2="124" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="128" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">NVLink 5（B200）</text>
+<g><title>NVLink 5（B200）：900 GB/s</title><circle cx="881.5" cy="124.0" r="7.0" fill="#fcfcfb"/><circle cx="881.5" cy="124.0" r="5.2" fill="#2a78d6"/></g>
+<text x="894.4586017620072" y="128" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">900</text>
+<line x1="330" y1="152" x2="890" y2="152" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="156" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">NVLink 4（H100）</text>
+<g><title>NVLink 4（H100）：450 GB/s</title><circle cx="825.3" cy="152.0" r="7.0" fill="#fcfcfb"/><circle cx="825.3" cy="152.0" r="5.2" fill="#2a78d6"/></g>
+<text x="838.2663359047308" y="156" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">450</text>
+<line x1="330" y1="180" x2="890" y2="180" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="184" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">NVLink 3（A100）</text>
+<g><title>NVLink 3（A100）：300 GB/s</title><circle cx="792.4" cy="180.0" r="7.0" fill="#fcfcfb"/><circle cx="792.4" cy="180.0" r="5.2" fill="#2a78d6"/></g>
+<text x="805.3959675476704" y="184" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">300</text>
+<line x1="330" y1="208" x2="890" y2="208" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="212" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">NVLink 2（V100，本项目机器）</text>
+<g><title>NVLink 2（V100，本项目机器）：150 GB/s</title><circle cx="736.2" cy="208.0" r="7.0" fill="#fcfcfb"/><circle cx="736.2" cy="208.0" r="5.2" fill="#2a78d6"/></g>
+<text x="749.2037016903939" y="212" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">150</text>
+<line x1="330" y1="236" x2="890" y2="236" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="240" font-size="12.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">NCCL 机内 4 卡 all-reduce 的 busbw</text>
+<g><title>NCCL 机内 4 卡 all-reduce 的 busbw：121.4 GB/s</title><polygon points="719.1,227.4 727.7,236.0 719.1,244.6 710.5,236.0" fill="#fcfcfb"/><polygon points="719.1,229.4 725.7,236.0 719.1,242.6 712.5,236.0" fill="#eb6834"/></g>
+<text x="732.0541548579912" y="240" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">121.4</text>
+<line x1="330" y1="264" x2="890" y2="264" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="268" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">PCIe 5.0 x16</text>
+<g><title>PCIe 5.0 x16：≈ 64 GB/s</title><circle cx="667.2" cy="264.0" r="7.0" fill="#fcfcfb"/><circle cx="667.2" cy="264.0" r="5.2" fill="#2a78d6"/></g>
+<text x="680.153595143659" y="268" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">≈ 64</text>
+<line x1="330" y1="292" x2="890" y2="292" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="296" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">400 Gb/s 网卡（NDR IB / 400GbE）</text>
+<g><title>400 Gb/s 网卡（NDR IB / 400GbE）：50 GB/s</title><circle cx="647.1" cy="292.0" r="7.0" fill="#fcfcfb"/><circle cx="647.1" cy="292.0" r="5.2" fill="#2a78d6"/></g>
+<text x="660.1410674760568" y="296" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">50</text>
+<line x1="330" y1="320" x2="890" y2="320" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="324" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">PCIe 4.0 x16</text>
+<g><title>PCIe 4.0 x16：≈ 32 GB/s</title><circle cx="611.0" cy="320.0" r="7.0" fill="#fcfcfb"/><circle cx="611.0" cy="320.0" r="5.2" fill="#2a78d6"/></g>
+<text x="623.9613292863825" y="324" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">≈ 32</text>
+<line x1="330" y1="348" x2="890" y2="348" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="352" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">200 Gb/s 网卡（HDR IB / 200GbE）</text>
+<g><title>200 Gb/s 网卡（HDR IB / 200GbE）：25 GB/s</title><circle cx="590.9" cy="348.0" r="7.0" fill="#fcfcfb"/><circle cx="590.9" cy="348.0" r="5.2" fill="#2a78d6"/></g>
+<text x="603.9488016187804" y="352" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">25</text>
+<line x1="330" y1="376" x2="890" y2="376" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="380" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">100 Gb/s 网卡</text>
+<g><title>100 Gb/s 网卡：12.5 GB/s</title><circle cx="534.8" cy="376.0" r="7.0" fill="#fcfcfb"/><circle cx="534.8" cy="376.0" r="5.2" fill="#2a78d6"/></g>
+<text x="547.7565357615039" y="380" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">12.5</text>
+<line x1="330" y1="404" x2="890" y2="404" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="408" font-size="12.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">NCCL 跨机 4+4，调 socket 参数后（最好的一组）</text>
+<g><title>NCCL 跨机 4+4，调 socket 参数后（最好的一组）：3.16 GB/s</title><polygon points="423.3,395.4 431.9,404.0 423.3,412.6 414.7,404.0" fill="#fcfcfb"/><polygon points="423.3,397.4 429.9,404.0 423.3,410.6 416.7,404.0" fill="#eb6834"/></g>
+<text x="436.2749220887687" y="408" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">3.16</text>
+<line x1="330" y1="432" x2="890" y2="432" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="436" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">25 GbE 网卡</text>
+<g><title>25 GbE 网卡：3.1 GB/s</title><circle cx="422.4" cy="432.0" r="7.0" fill="#fcfcfb"/><circle cx="422.4" cy="432.0" r="5.2" fill="#2a78d6"/></g>
+<text x="435.3720040469509" y="436" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">3.1</text>
+<line x1="330" y1="460" x2="890" y2="460" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="464" font-size="12.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Python socket 测得的 TCP 多流</text>
+<g><title>Python socket 测得的 TCP 多流：2.26 GB/s</title><polygon points="396.1,451.4 404.7,460.0 396.1,468.6 387.5,460.0" fill="#fcfcfb"/><polygon points="396.1,453.4 402.7,460.0 396.1,466.6 389.5,460.0" fill="#eb6834"/></g>
+<text x="409.1002419741815" y="464" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">2.26</text>
+<line x1="330" y1="488" x2="890" y2="488" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="492" font-size="12.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">NCCL 跨机 4+4 all-reduce 的 busbw（默认）</text>
+<g><title>NCCL 跨机 4+4 all-reduce 的 busbw（默认）：1.98 GB/s</title><polygon points="385.4,479.4 394.0,488.0 385.4,496.6 376.8,488.0" fill="#fcfcfb"/><polygon points="385.4,481.4 392.0,488.0 385.4,494.6 378.8,488.0" fill="#eb6834"/></g>
+<text x="398.37750218215245" y="492" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">1.98</text>
+<line x1="330" y1="516" x2="890" y2="516" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="520" font-size="12.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">10 GbE 网卡</text>
+<g><title>10 GbE 网卡：1.25 GB/s</title><circle cx="348.1" cy="516.0" r="7.0" fill="#fcfcfb"/><circle cx="348.1" cy="516.0" r="5.2" fill="#2a78d6"/></g>
+<text x="361.0898690948372" y="520" font-size="12" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">1.25</text>
+<line x1="330" y1="544" x2="890" y2="544" stroke="#EFEFEA" stroke-width="1"/>
+<text x="24" y="548" font-size="12.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Python socket 测得的 TCP 单流</text>
+<g><title>Python socket 测得的 TCP 单流：1.13 GB/s</title><polygon points="339.9,535.4 348.5,544.0 339.9,552.6 331.3,544.0" fill="#fcfcfb"/><polygon points="339.9,537.4 346.5,544.0 339.9,550.6 333.3,544.0" fill="#eb6834"/></g>
+<text x="352.907976116905" y="548" font-size="12" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">1.13</text></svg>

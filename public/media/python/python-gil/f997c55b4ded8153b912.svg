@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 532" width="1000" height="532" role="img" aria-labelledby="t d"><title id="t">项目里的 GIL 现场二：在线推理服务的单 Pod 形态</title><desc id="d">一个 Pod 里有 3 个 worker 进程，每个进程有一把 GIL 和 10 个 HTTP 线程；一次预测平均 549 ms（墙钟时间），其中 Python 前处理约 92%，ONNX Runtime 计算只占约 7.5%。前处理是 Python 代码，执行时持有 GIL；同一进程的线程在这一段上可能只能轮流跑，健康检查也可能排在同一个队里，这两点是推断，没有埋点验证。</desc><defs><marker id="ah-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B80"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A7FD4"/></marker><marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E08A1E"/></marker><marker id="ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3E9B6B"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0504D"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E7BC4"/></marker><marker id="ah-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#26364B"/></marker></defs><rect width="1000" height="532" fill="#FFFFFF"/><text x="24" y="32" font-size="16" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">项目里的 GIL 现场二：在线推理服务的单 Pod</text>
+<text x="24" y="54" font-size="12" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">一个时间序列预测模型的 CPU 推理服务。线程多不等于并行：时间主要花在 Python 前处理上，这类代码执行时持有 GIL。</text>
+<rect x="24" y="76" width="470" height="330" rx="12" fill="#FFFFFF" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="40" y="102" font-size="13.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">Pod 的进程与线程（业务容器 3 核）</text>
+<rect x="40" y="118" width="140" height="150" rx="10" fill="#F7FAFD" stroke="#2a78d6" stroke-width="1.6"/>
+<text x="110" y="140" font-size="12" font-weight="700" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">worker 进程 1</text>
+<rect x="70" y="150" width="80" height="24" rx="6" fill="#FFE1DE" stroke="#C0504D" stroke-width="1.3"/>
+<text x="110" y="166" font-size="11.5" font-weight="700" fill="#9B2F2B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">一把 GIL</text>
+<circle cx="60" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="85" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="110" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="135" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="160" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="60" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="85" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="110" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="135" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="160" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<text x="110" y="252" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">10 个 HTTP 线程</text>
+<rect x="190" y="118" width="140" height="150" rx="10" fill="#F7FAFD" stroke="#2a78d6" stroke-width="1.6"/>
+<text x="260" y="140" font-size="12" font-weight="700" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">worker 进程 2</text>
+<rect x="220" y="150" width="80" height="24" rx="6" fill="#FFE1DE" stroke="#C0504D" stroke-width="1.3"/>
+<text x="260" y="166" font-size="11.5" font-weight="700" fill="#9B2F2B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">一把 GIL</text>
+<circle cx="210" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="235" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="260" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="285" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="310" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="210" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="235" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="260" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="285" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="310" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<text x="260" y="252" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">10 个 HTTP 线程</text>
+<rect x="340" y="118" width="140" height="150" rx="10" fill="#F7FAFD" stroke="#2a78d6" stroke-width="1.6"/>
+<text x="410" y="140" font-size="12" font-weight="700" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">worker 进程 3</text>
+<rect x="370" y="150" width="80" height="24" rx="6" fill="#FFE1DE" stroke="#C0504D" stroke-width="1.3"/>
+<text x="410" y="166" font-size="11.5" font-weight="700" fill="#9B2F2B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">一把 GIL</text>
+<circle cx="360" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="385" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="410" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="435" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="460" cy="196" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="360" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="385" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="410" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="435" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<circle cx="460" cy="222" r="8" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<text x="410" y="252" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">10 个 HTTP 线程</text>
+<text x="40" y="292" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">ONNX Runtime 的线程数取自配置里的 threads 字段，实际是 1，</text>
+<text x="40" y="310" font-size="11.5" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">和命令行里的 HTTP 线程数 10 是两回事。</text>
+<text x="40" y="336" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">健康检查与推理共用进程和线程：</text>
+<text x="40" y="354" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">忙的进程里，ping 可能要排队，探针可能超时。[推断，未埋点]</text>
+<rect x="514" y="76" width="462" height="330" rx="12" fill="#FFFFFF" stroke="#B7C3D2" stroke-width="1.2"/>
+<text x="530" y="102" font-size="13.5" font-weight="700" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">一次 predict 的时间构成（平均 549 ms）</text>
+<rect x="530" y="124" width="316.4963570127505" height="46" rx="5" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.4"/>
+<text x="688.9981785063752" y="144" font-size="12" font-weight="700" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">406 ms</text>
+<text x="688.9981785063752" y="160" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">74%</text>
+<rect x="847.9963570127504" y="124" width="76.04098360655738" height="46" rx="5" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.4"/>
+<text x="886.7668488160291" y="144" font-size="12" font-weight="700" fill="#26364B" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">99 ms</text>
+<text x="886.7668488160291" y="160" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">18%</text>
+<rect x="925.5373406193078" y="124" width="30.61293260473588" height="46" rx="5" fill="#D9F2E3" stroke="#1baf7a" stroke-width="1.4"/>
+<rect x="530" y="177" width="16" height="14" rx="3" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<text x="554" y="188" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">类别构造 + 编码：406 ms（约 74.0%）· Python 代码</text>
+<rect x="530" y="199" width="16" height="14" rx="3" fill="#FFE9CC" stroke="#eb6834" stroke-width="1.2"/>
+<text x="554" y="210" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">连续特征：99 ms（约 18.0%）· Python 代码</text>
+<rect x="530" y="221" width="16" height="14" rx="3" fill="#D9F2E3" stroke="#1baf7a" stroke-width="1.2"/>
+<text x="554" y="232" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">ONNX Runtime：41 ms（约 7.5%）· 计算期间释放 GIL</text>
+<text x="530" y="268" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">前处理（pandas 逐样本建表、逐列映射）是 Python 代码，执行时持有 GIL；</text>
+<text x="530" y="287" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">模型计算只占约 7.5%，换 GPU 或更快的推理框架省不下多少时间。</text>
+<text x="530" y="316" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">以上是墙钟时间。406 ms 对应的同一线程 CPU 时间约 291 ms；</text>
+<text x="530" y="333" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">差额里有多少是在等 GIL，没有拆开。线程池排队平均 0.67 ms</text>
+<text x="530" y="350" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">（p99 约 8 ms，受控的低并发）。其余约 3 ms（549 − 406 − 99 − 41）[推算]。</text>
+<text x="530" y="380" font-size="11" font-weight="400" fill="#5B6B80" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">数据：5.5 req/s 的受控负载，两轮共 1,320 次请求的平均。 [实测]</text>
+<rect x="24" y="424" width="952" height="96" rx="12" fill="#F7FAFD" stroke="#1baf7a" stroke-width="1.6"/>
+<text x="40" y="450" font-size="13" font-weight="700" fill="#14664A" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">做了什么：把一个 batch 里逐样本的类别编码合并成一次（默认关闭的开关，测试服务上验证）</text>
+<text x="40" y="474" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">单 Pod：HTTP p95 795–1,225 ms → 206–207 ms；predict 493–606 ms → 136–137 ms；CPU 峰值 2.15–2.27 核 → 0.82–0.85 核（共 3 核）。</text>
+<text x="40" y="495" font-size="11.5" font-weight="400" fill="#26364B" text-anchor="start" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Segoe UI',sans-serif">单 Pod 的请求预算（项目定的验收目标下已验证的速率，不是物理上限）：5.5 → 9 req/s。输出与原实现逐元素一致。 [实测]</text></svg>
