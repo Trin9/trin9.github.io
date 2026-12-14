@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="350" viewBox="0 0 1080 350" font-family="Noto Sans CJK SC,Microsoft YaHei,PingFang SC,sans-serif" role="img"><title>同一键连续入队时的两个集合</title>
+<rect width="1080" height="350" fill="#FFFFFF"/>
+<text x="105" y="36" fill="#506780" font-weight="700" font-size="20" text-anchor="middle">操作</text>
+<text x="318" y="36" fill="#506780" font-weight="700" font-size="20" text-anchor="middle">时机</text>
+<text x="549" y="36" fill="#506780" font-weight="700" font-size="20" text-anchor="middle">dirty</text>
+<text x="732" y="36" fill="#506780" font-weight="700" font-size="20" text-anchor="middle">processing</text>
+<text x="951" y="36" fill="#506780" font-weight="700" font-size="20" text-anchor="middle">队列中等待</text>
+<rect x="20" y="53" width="1040" height="53" rx="9" fill="#F2F6FA"/>
+<text x="105" y="87" fill="#19334D" font-weight="700" font-size="21" text-anchor="middle">Add(k)</text>
+<text x="318" y="87" fill="#19334D" font-weight="400" font-size="19" text-anchor="middle">首次收到通知</text>
+<rect x="513" y="59" width="72" height="41" rx="9" fill="#E7F0FF"/>
+<text x="549" y="87" fill="#2058A0" font-weight="700" font-size="23" text-anchor="middle">k</text>
+<text x="732" y="86" fill="#506780" font-weight="400" font-size="20" text-anchor="middle">—</text>
+<rect x="915" y="59" width="72" height="41" rx="9" fill="#DDF5ED"/>
+<text x="951" y="87" fill="#0B705E" font-weight="700" font-size="23" text-anchor="middle">k</text>
+<rect x="20" y="111" width="1040" height="53" rx="9" fill="#FAFBFD"/>
+<text x="105" y="145" fill="#19334D" font-weight="700" font-size="21" text-anchor="middle">Add(k)</text>
+<text x="318" y="145" fill="#19334D" font-weight="400" font-size="19" text-anchor="middle">等待期间又收到通知</text>
+<rect x="513" y="117" width="72" height="41" rx="9" fill="#E7F0FF"/>
+<text x="549" y="145" fill="#2058A0" font-weight="700" font-size="23" text-anchor="middle">k</text>
+<text x="732" y="144" fill="#506780" font-weight="400" font-size="20" text-anchor="middle">—</text>
+<rect x="915" y="117" width="72" height="41" rx="9" fill="#DDF5ED"/>
+<text x="951" y="145" fill="#0B705E" font-weight="700" font-size="23" text-anchor="middle">k</text>
+<rect x="20" y="169" width="1040" height="53" rx="9" fill="#F2F6FA"/>
+<text x="105" y="203" fill="#19334D" font-weight="700" font-size="21" text-anchor="middle">Get()</text>
+<text x="318" y="203" fill="#19334D" font-weight="400" font-size="19" text-anchor="middle">worker 取走任务</text>
+<text x="549" y="202" fill="#506780" font-weight="400" font-size="20" text-anchor="middle">—</text>
+<rect x="696" y="175" width="72" height="41" rx="9" fill="#F0EBFB"/>
+<text x="732" y="203" fill="#674AA0" font-weight="700" font-size="23" text-anchor="middle">k</text>
+<text x="951" y="202" fill="#506780" font-weight="400" font-size="20" text-anchor="middle">—</text>
+<rect x="20" y="227" width="1040" height="53" rx="9" fill="#FFF0DE"/>
+<text x="105" y="261" fill="#19334D" font-weight="700" font-size="21" text-anchor="middle">Add(k)</text>
+<text x="318" y="261" fill="#19334D" font-weight="400" font-size="19" text-anchor="middle">处理期间又收到通知</text>
+<rect x="513" y="233" width="72" height="41" rx="9" fill="#E7F0FF"/>
+<text x="549" y="261" fill="#2058A0" font-weight="700" font-size="23" text-anchor="middle">k</text>
+<rect x="696" y="233" width="72" height="41" rx="9" fill="#F0EBFB"/>
+<text x="732" y="261" fill="#674AA0" font-weight="700" font-size="23" text-anchor="middle">k</text>
+<text x="951" y="260" fill="#506780" font-weight="400" font-size="20" text-anchor="middle">—</text>
+<rect x="20" y="285" width="1040" height="53" rx="9" fill="#F2F6FA"/>
+<text x="105" y="319" fill="#19334D" font-weight="700" font-size="21" text-anchor="middle">Done(k)</text>
+<text x="318" y="319" fill="#19334D" font-weight="400" font-size="19" text-anchor="middle">本轮结束，重新入队</text>
+<rect x="513" y="291" width="72" height="41" rx="9" fill="#E7F0FF"/>
+<text x="549" y="319" fill="#2058A0" font-weight="700" font-size="23" text-anchor="middle">k</text>
+<text x="732" y="318" fill="#506780" font-weight="400" font-size="20" text-anchor="middle">—</text>
+<rect x="915" y="291" width="72" height="41" rx="9" fill="#DDF5ED"/>
+<text x="951" y="319" fill="#0B705E" font-weight="700" font-size="23" text-anchor="middle">k</text>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="458" viewBox="0 0 1080 458" font-family="Noto Sans CJK SC,Microsoft YaHei,PingFang SC,sans-serif" role="img"><title>Deployment 声明与两层控制器</title>
+<rect width="1080" height="458" fill="#FFFFFF"/>
+<rect x="20" y="10" width="1040" height="65" rx="9" fill="#F2F6FA"/>
+<text x="540" y="51" fill="#19334D" font-weight="700" font-size="23" text-anchor="middle">API Server      ·      统一读写对象，持久化到 etcd</text>
+<rect x="28" y="104" width="240" height="80" rx="9" fill="#E7F0FF"/>
+<text x="148.0" y="136" fill="#2058A0" font-weight="700" font-size="22" text-anchor="middle">Deployment</text>
+<text x="148.0" y="165" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">模板 · 期望 3 个</text>
+<rect x="420" y="104" width="240" height="80" rx="9" fill="#E7F0FF"/>
+<text x="540.0" y="136" fill="#2058A0" font-weight="700" font-size="22" text-anchor="middle">ReplicaSet</text>
+<text x="540.0" y="165" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">同一模板 · 期望 3 个</text>
+<rect x="812" y="104" width="240" height="80" rx="9" fill="#E7F0FF"/>
+<text x="932.0" y="136" fill="#2058A0" font-weight="700" font-size="22" text-anchor="middle">Pod</text>
+<text x="932.0" y="165" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">实例 · 各自的运行状态</text>
+<rect x="224" y="251" width="240" height="80" rx="9" fill="#DDF5ED"/>
+<text x="344.0" y="283" fill="#0B705E" font-weight="700" font-size="22" text-anchor="middle">Deployment 控制器</text>
+<text x="344.0" y="312" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">维护下一级资源</text>
+<path d="M274 251L274 218" stroke="#0B705E" stroke-width="2.6" fill="none" />
+<path d="M274 218L148 218" stroke="#0B705E" stroke-width="2.6" fill="none" />
+<path d="M148 218L148 185" stroke="#0B705E" stroke-width="2.6" fill="none" />
+<path d="M148 185l6 12l-12 0Z" fill="#0B705E"/>
+<path d="M416 251L416 218" stroke="#2058A0" stroke-width="2.6" fill="none" />
+<path d="M416 218L540 218" stroke="#2058A0" stroke-width="2.6" fill="none" />
+<path d="M540 218L540 185" stroke="#2058A0" stroke-width="2.6" fill="none" />
+<path d="M540 185l6 12l-12 0Z" fill="#2058A0"/>
+<text x="220" y="242" fill="#0B705E" font-weight="400" font-size="18" text-anchor="middle">读取</text>
+<text x="486" y="242" fill="#2058A0" font-weight="400" font-size="18" text-anchor="middle">写入</text>
+<rect x="616" y="251" width="240" height="80" rx="9" fill="#DDF5ED"/>
+<text x="736.0" y="283" fill="#0B705E" font-weight="700" font-size="22" text-anchor="middle">ReplicaSet 控制器</text>
+<text x="736.0" y="312" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">维护下一级资源</text>
+<path d="M666 251L666 218" stroke="#0B705E" stroke-width="2.6" fill="none" />
+<path d="M666 218L540 218" stroke="#0B705E" stroke-width="2.6" fill="none" />
+<path d="M540 218L540 185" stroke="#0B705E" stroke-width="2.6" fill="none" />
+<path d="M540 185l6 12l-12 0Z" fill="#0B705E"/>
+<path d="M808 251L808 218" stroke="#2058A0" stroke-width="2.6" fill="none" />
+<path d="M808 218L932 218" stroke="#2058A0" stroke-width="2.6" fill="none" />
+<path d="M932 218L932 185" stroke="#2058A0" stroke-width="2.6" fill="none" />
+<path d="M932 185l6 12l-12 0Z" fill="#2058A0"/>
+<text x="612" y="242" fill="#0B705E" font-weight="400" font-size="18" text-anchor="middle">读取</text>
+<text x="878" y="242" fill="#2058A0" font-weight="400" font-size="18" text-anchor="middle">写入</text>
+<path d="M932 185L932 361" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M932 361L340 361" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M340 361L340 380" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M340 380l-6 -12l12 0Z" fill="#506780"/>
+<path d="M820 361L820 380" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M820 380l-6 -12l12 0Z" fill="#506780"/>
+<rect x="110" y="381" width="460" height="58" rx="9" fill="#FFF0DE"/>
+<text x="340" y="418" fill="#A64A10" font-weight="700" font-size="20" text-anchor="middle">Scheduler  ·  为新 Pod 绑定节点</text>
+<rect x="595" y="381" width="450" height="58" rx="9" fill="#F0EBFB"/>
+<text x="820" y="418" fill="#674AA0" font-weight="700" font-size="20" text-anchor="middle">kubelet  ·  启动容器并回报状态</text>
+</svg>

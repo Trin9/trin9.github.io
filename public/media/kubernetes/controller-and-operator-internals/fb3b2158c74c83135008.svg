@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="357" viewBox="0 0 1080 357" font-family="Noto Sans CJK SC,Microsoft YaHei,PingFang SC,sans-serif" role="img"><title>推理服务的所有权与标签选择</title>
+<rect width="1080" height="357" fill="#FFFFFF"/>
+<rect x="15" y="126" width="236" height="80" rx="9" fill="#F0EBFB"/>
+<text x="133.0" y="158" fill="#674AA0" font-weight="700" font-size="22" text-anchor="middle">InferenceService</text>
+<text x="133.0" y="187" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">qwen-service</text>
+<path d="M251 166L284 166" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M284 68L284 264" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M284 68L316 68" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M316 68l-12 6l0 -12Z" fill="#506780"/>
+<path d="M284 264L316 264" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M316 264l-12 6l0 -12Z" fill="#506780"/>
+<rect x="318" y="28" width="216" height="80" rx="9" fill="#E7F0FF"/>
+<text x="426.0" y="60" fill="#2058A0" font-weight="700" font-size="22" text-anchor="middle">Deployment</text>
+<text x="426.0" y="89" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">模型版本与副本数</text>
+<rect x="318" y="224" width="216" height="80" rx="9" fill="#DDF5ED"/>
+<text x="426.0" y="256" fill="#0B705E" font-weight="700" font-size="22" text-anchor="middle">Service</text>
+<text x="426.0" y="285" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">访问入口</text>
+<path d="M534 68L569 68" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M569 68L569 182" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M569 68L598 68" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M598 68l-12 6l0 -12Z" fill="#506780"/>
+<rect x="599" y="28" width="194" height="80" rx="9" fill="#E7F0FF"/>
+<text x="696.0" y="60" fill="#2058A0" font-weight="700" font-size="22" text-anchor="middle">ReplicaSet</text>
+<text x="696.0" y="89" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">旧模板</text>
+<path d="M793 68L865 68" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M865 68l-12 6l0 -12Z" fill="#506780"/>
+<rect x="867" y="28" width="194" height="80" rx="9" fill="#DDF5ED"/>
+<text x="964.0" y="60" fill="#0B705E" font-weight="700" font-size="22" text-anchor="middle">vLLM Pod</text>
+<text x="964.0" y="89" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">旧版 · Ready</text>
+<path d="M569 182L598 182" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M598 182l-12 6l0 -12Z" fill="#506780"/>
+<rect x="599" y="142" width="194" height="80" rx="9" fill="#E7F0FF"/>
+<text x="696.0" y="174" fill="#2058A0" font-weight="700" font-size="22" text-anchor="middle">ReplicaSet</text>
+<text x="696.0" y="203" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">新模板</text>
+<path d="M793 182L865 182" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M865 182l-12 6l0 -12Z" fill="#506780"/>
+<rect x="867" y="142" width="194" height="80" rx="9" fill="#DDF5ED"/>
+<text x="964.0" y="174" fill="#0B705E" font-weight="700" font-size="22" text-anchor="middle">vLLM Pod</text>
+<text x="964.0" y="203" fill="#19334D" font-weight="400" font-size="18" text-anchor="middle">新版 · Ready</text>
+<path d="M534 264L964 264" stroke="#0B705E" stroke-width="2.6" fill="none" stroke-dasharray="7 6"/>
+<path d="M964 264L964 223" stroke="#0B705E" stroke-width="2.6" fill="none" stroke-dasharray="7 6"/>
+<path d="M964 223l6 12l-12 0Z" fill="#0B705E"/>
+<path d="M829 264L829 93" stroke="#0B705E" stroke-width="2.6" fill="none" stroke-dasharray="7 6"/>
+<path d="M829 93L866 93" stroke="#0B705E" stroke-width="2.6" fill="none" stroke-dasharray="7 6"/>
+<path d="M866 93l-12 6l0 -12Z" fill="#0B705E"/>
+<text x="680" y="252" fill="#0B705E" font-weight="700" font-size="19" text-anchor="middle">稳定的服务标签</text>
+<path d="M281 327L344 327" stroke="#506780" stroke-width="2.6" fill="none" />
+<path d="M344 327l-12 6l0 -12Z" fill="#506780"/>
+<text x="400" y="334" fill="#506780" font-weight="400" font-size="19" text-anchor="middle">所有权</text>
+<path d="M550 327L613 327" stroke="#0B705E" stroke-width="2.6" fill="none" stroke-dasharray="7 6"/>
+<path d="M613 327l-12 6l0 -12Z" fill="#0B705E"/>
+<text x="686" y="334" fill="#0B705E" font-weight="400" font-size="19" text-anchor="middle">标签选择</text>
+</svg>
