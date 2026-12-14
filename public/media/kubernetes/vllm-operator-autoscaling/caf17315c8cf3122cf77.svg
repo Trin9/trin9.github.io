@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 471" width="1000" height="471" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="t">单张 T4 上的 7B 模型：并发翻倍时，首 Token 延迟和吞吐量的变化</title><desc id="d">并发从 8、16、32 增至 64，首 Token 延迟中位数为 0.24、0.38、0.69、1.33 秒，估算吞吐量约为 300、443、605、748 Token 每秒。后两档改用集群内压测。</desc>
+<rect x="0" y="0" width="1000" height="471" rx="0" fill="#FFFFFF"/>
+<text x="25" y="37" font-size="23" font-weight="700" fill="#26364B" text-anchor="start">单张 T4 上的 7B 模型：并发翻倍时，首 Token 延迟和吞吐量的变化</text>
+<line x1="25" y1="56" x2="975" y2="56" stroke="#D8E1EC" stroke-width="1" />
+<text x="40" y="94" font-size="20" font-weight="700" fill="#26364B" text-anchor="start">首 Token 延迟中位数（秒）</text>
+<rect x="277" y="118" width="190" height="229" rx="0" fill="#F0F5FB"/>
+<line x1="87" y1="347" x2="467" y2="347" stroke="#D8E1EC" stroke-width="2" />
+<text x="77" y="353" font-size="16" font-weight="400" fill="#53677F" text-anchor="end">0</text>
+<line x1="87" y1="295" x2="467" y2="295" stroke="#D8E1EC" stroke-width="1" />
+<text x="77" y="301" font-size="16" font-weight="400" fill="#53677F" text-anchor="end">0.4</text>
+<line x1="87" y1="242" x2="467" y2="242" stroke="#D8E1EC" stroke-width="1" />
+<text x="77" y="248" font-size="16" font-weight="400" fill="#53677F" text-anchor="end">0.8</text>
+<line x1="87" y1="189" x2="467" y2="189" stroke="#D8E1EC" stroke-width="1" />
+<text x="77" y="195" font-size="16" font-weight="400" fill="#53677F" text-anchor="end">1.2</text>
+<line x1="87" y1="137" x2="467" y2="137" stroke="#D8E1EC" stroke-width="1" />
+<text x="77" y="143" font-size="16" font-weight="400" fill="#53677F" text-anchor="end">1.6</text>
+<circle cx="136" cy="316" r="7" fill="#AC570C"/>
+<circle cx="136" cy="316" r="3" fill="#FFFFFF"/>
+<text x="136" y="301" font-size="19" font-weight="700" fill="#AC570C" text-anchor="middle">0.24</text>
+<text x="136" y="375" font-size="18" font-weight="700" fill="#26364B" text-anchor="middle">8</text>
+<line x1="136" y1="316" x2="231" y2="297" stroke="#AC570C" stroke-width="3.5" />
+<circle cx="231" cy="297" r="7" fill="#AC570C"/>
+<circle cx="231" cy="297" r="3" fill="#FFFFFF"/>
+<text x="231" y="282" font-size="19" font-weight="700" fill="#AC570C" text-anchor="middle">0.38</text>
+<text x="231" y="375" font-size="18" font-weight="700" fill="#26364B" text-anchor="middle">16</text>
+<circle cx="326" cy="256" r="7" fill="#AC570C"/>
+<circle cx="326" cy="256" r="3" fill="#FFFFFF"/>
+<text x="326" y="241" font-size="19" font-weight="700" fill="#AC570C" text-anchor="middle">0.69</text>
+<text x="326" y="375" font-size="18" font-weight="700" fill="#26364B" text-anchor="middle">32</text>
+<line x1="326" y1="256" x2="421" y2="172" stroke="#AC570C" stroke-width="3.5" />
+<circle cx="421" cy="172" r="7" fill="#AC570C"/>
+<circle cx="421" cy="172" r="3" fill="#FFFFFF"/>
+<text x="421" y="157" font-size="19" font-weight="700" fill="#AC570C" text-anchor="middle">1.33</text>
+<text x="421" y="375" font-size="18" font-weight="700" fill="#26364B" text-anchor="middle">64</text>
+<text x="277" y="404" font-size="17" font-weight="400" fill="#53677F" text-anchor="middle">客户端并发数</text>
+<text x="530" y="94" font-size="20" font-weight="700" fill="#26364B" text-anchor="start">估算输出吞吐量（Token/s）</text>
+<rect x="767" y="118" width="190" height="229" rx="0" fill="#F0F5FB"/>
+<line x1="577" y1="347" x2="957" y2="347" stroke="#D8E1EC" stroke-width="2" />
+<text x="567" y="353" font-size="16" font-weight="400" fill="#53677F" text-anchor="end">0</text>
+<line x1="577" y1="295" x2="957" y2="295" stroke="#D8E1EC" stroke-width="1" />
+<text x="567" y="301" font-size="16" font-weight="400" fill="#53677F" text-anchor="end">200</text>
+<line x1="577" y1="242" x2="957" y2="242" stroke="#D8E1EC" stroke-width="1" />
+<text x="567" y="248" font-size="16" font-weight="400" fill="#53677F" text-anchor="end">400</text>
+<line x1="577" y1="190" x2="957" y2="190" stroke="#D8E1EC" stroke-width="1" />
+<text x="567" y="196" font-size="16" font-weight="400" fill="#53677F" text-anchor="end">600</text>
+<line x1="577" y1="137" x2="957" y2="137" stroke="#D8E1EC" stroke-width="1" />
+<text x="567" y="143" font-size="16" font-weight="400" fill="#53677F" text-anchor="end">800</text>
+<circle cx="626" cy="268" r="7" fill="#326ABD"/>
+<circle cx="626" cy="268" r="3" fill="#FFFFFF"/>
+<text x="626" y="253" font-size="19" font-weight="700" fill="#326ABD" text-anchor="middle">300</text>
+<text x="626" y="375" font-size="18" font-weight="700" fill="#26364B" text-anchor="middle">8</text>
+<line x1="626" y1="268" x2="721" y2="231" stroke="#326ABD" stroke-width="3.5" />
+<circle cx="721" cy="231" r="7" fill="#326ABD"/>
+<circle cx="721" cy="231" r="3" fill="#FFFFFF"/>
+<text x="721" y="216" font-size="19" font-weight="700" fill="#326ABD" text-anchor="middle">443</text>
+<text x="721" y="375" font-size="18" font-weight="700" fill="#26364B" text-anchor="middle">16</text>
+<circle cx="816" cy="188" r="7" fill="#326ABD"/>
+<circle cx="816" cy="188" r="3" fill="#FFFFFF"/>
+<text x="816" y="173" font-size="19" font-weight="700" fill="#326ABD" text-anchor="middle">605</text>
+<text x="816" y="375" font-size="18" font-weight="700" fill="#26364B" text-anchor="middle">32</text>
+<line x1="816" y1="188" x2="911" y2="151" stroke="#326ABD" stroke-width="3.5" />
+<circle cx="911" cy="151" r="7" fill="#326ABD"/>
+<circle cx="911" cy="151" r="3" fill="#FFFFFF"/>
+<text x="911" y="136" font-size="19" font-weight="700" fill="#326ABD" text-anchor="middle">748</text>
+<text x="911" y="375" font-size="18" font-weight="700" fill="#26364B" text-anchor="middle">64</text>
+<text x="767" y="404" font-size="17" font-weight="400" fill="#53677F" text-anchor="middle">客户端并发数</text>
+<line x1="506" y1="77" x2="506" y2="407" stroke="#D8E1EC" stroke-width="1" />
+<line x1="25" y1="421" x2="975" y2="421" stroke="#D8E1EC" stroke-width="1" />
+<text x="31" y="452" font-size="17" font-weight="400" fill="#53677F" text-anchor="start">8、16 并发通过端口转发压测。</text>
+<rect x="333" y="435" width="24" height="20" rx="2" fill="#F0F5FB"/>
+<text x="369" y="452" font-size="17" font-weight="400" fill="#53677F" text-anchor="start">32、64 并发由集群内任务发压。只连接压测路径相同的两档。</text>
+</svg>

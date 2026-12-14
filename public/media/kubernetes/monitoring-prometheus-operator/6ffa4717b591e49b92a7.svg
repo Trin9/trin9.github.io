@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="530" viewBox="0 0 1080 530" role="img" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title>三层选择器分别匹配监控规则、服务和实例</title>
+<rect width="1080" height="530" fill="#fff"/>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#526A83"/></marker></defs>
+<rect x="20" y="18" rx="11" width="332" height="84" fill="#E7F0FF"/>
+<text x="186" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="#2058A0">Prometheus</text>
+<text x="186" y="82" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">serviceMonitorSelector</text>
+<rect x="728" y="18" rx="11" width="332" height="84" fill="#DDF5ED"/>
+<text x="894" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="#0B705E">ServiceMonitor</text>
+<text x="894" y="82" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">team = inference</text>
+<path d="M352 62H726" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="540" y="48" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">monitoring  →  monitoring</text>
+<text x="540" y="92" text-anchor="middle" font-size="17" font-weight="400" fill="#364D68">匹配右侧对象的标签</text>
+<rect x="20" y="152" rx="11" width="332" height="84" fill="#DDF5ED"/>
+<text x="186" y="186" text-anchor="middle" font-size="22" font-weight="700" fill="#0B705E">ServiceMonitor</text>
+<text x="186" y="216" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">selector</text>
+<rect x="728" y="152" rx="11" width="332" height="84" fill="#FFF1DB"/>
+<text x="894" y="186" text-anchor="middle" font-size="22" font-weight="700" fill="#9C5010">Service</text>
+<text x="894" y="216" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">metrics = vllm</text>
+<path d="M352 196H726" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="540" y="182" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">monitoring  →  default</text>
+<text x="540" y="226" text-anchor="middle" font-size="17" font-weight="400" fill="#364D68">匹配右侧对象的标签</text>
+<rect x="20" y="286" rx="11" width="332" height="84" fill="#E7F0FF"/>
+<text x="186" y="320" text-anchor="middle" font-size="22" font-weight="700" fill="#2058A0">Service</text>
+<text x="186" y="350" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">selector</text>
+<rect x="728" y="286" rx="11" width="332" height="84" fill="#FFF1DB"/>
+<text x="894" y="320" text-anchor="middle" font-size="22" font-weight="700" fill="#9C5010">Pod A  ·  Pod B</text>
+<text x="894" y="350" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">app = qwen-service</text>
+<path d="M352 330H726" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="540" y="316" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">default  →  default</text>
+<text x="540" y="360" text-anchor="middle" font-size="17" font-weight="400" fill="#364D68">匹配右侧对象的标签</text>
+<rect x="20" y="408" rx="11" width="1040" height="100" fill="#F0F3F8"/>
+<text x="540" y="444" text-anchor="middle" font-size="22" font-weight="700" fill="#364D68">EndpointSlice    ·    http 端口对应两个后端地址</text>
+<text x="540" y="484" text-anchor="middle" font-size="21" font-weight="400" fill="#0B705E">10.0.1.7:8000/metrics　　·　　10.0.2.9:8000/metrics</text>
+</svg>

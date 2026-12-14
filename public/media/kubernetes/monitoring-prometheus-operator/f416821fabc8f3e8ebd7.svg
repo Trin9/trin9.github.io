@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="467" viewBox="0 0 1080 467" role="img" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title>监控声明、目标发现与采样</title>
+<rect width="1080" height="467" fill="#fff"/>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#526A83"/></marker></defs>
+<rect x="20" y="17" rx="11" width="282" height="84" fill="#E7F0FF"/>
+<text x="161" y="51" text-anchor="middle" font-size="22" font-weight="700" fill="#2058A0">监控资源</text>
+<text x="161" y="81" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">Prometheus · ServiceMonitor</text>
+<rect x="399" y="17" rx="11" width="290" height="84" fill="#DDF5ED"/>
+<text x="544" y="51" text-anchor="middle" font-size="22" font-weight="700" fill="#0B705E">Prometheus Operator</text>
+<text x="544" y="81" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">选择规则并生成配置</text>
+<rect x="786" y="17" rx="11" width="262" height="84" fill="#F0F3F8"/>
+<text x="917" y="51" text-anchor="middle" font-size="22" font-weight="700" fill="#364D68">Secret</text>
+<text x="917" y="81" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">抓取任务与发现规则</text>
+<path d="M302 59H397" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M689 59H784" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="20" y="190" rx="11" width="282" height="84" fill="#E7F0FF"/>
+<text x="161" y="224" text-anchor="middle" font-size="22" font-weight="700" fill="#2058A0">API Server</text>
+<text x="161" y="254" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">Service · EndpointSlice</text>
+<rect x="399" y="190" rx="11" width="290" height="84" fill="#DDF5ED"/>
+<text x="544" y="224" text-anchor="middle" font-size="22" font-weight="700" fill="#0B705E">Prometheus</text>
+<text x="544" y="254" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">定期抓取 · 存储时间序列</text>
+<rect x="786" y="190" rx="11" width="262" height="84" fill="#FFF1DB"/>
+<text x="917" y="224" text-anchor="middle" font-size="22" font-weight="700" fill="#9C5010">vLLM 实例</text>
+<text x="917" y="254" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">各 Pod 的 /metrics</text>
+<path d="M917 101V145H544V188" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="722" y="134" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">配置重载</text>
+<path d="M399 232H304" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="350" y="216" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">监听</text>
+<path d="M689 232H784" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="736" y="216" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">抓取</text>
+<rect x="20" y="365" rx="11" width="282" height="84" fill="#EFEAFF"/>
+<text x="161" y="399" text-anchor="middle" font-size="22" font-weight="700" fill="#6140A0">Grafana</text>
+<text x="161" y="429" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">按时间范围展示查询结果</text>
+<rect x="399" y="365" rx="11" width="290" height="84" fill="#EFEAFF"/>
+<text x="544" y="399" text-anchor="middle" font-size="22" font-weight="700" fill="#6140A0">规则求值</text>
+<text x="544" y="429" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">记录规则 · 告警规则</text>
+<rect x="786" y="365" rx="11" width="262" height="84" fill="#FFF1DB"/>
+<text x="917" y="399" text-anchor="middle" font-size="22" font-weight="700" fill="#9C5010">Alertmanager</text>
+<text x="917" y="429" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">分组、抑制与通知</text>
+<path d="M161 365V320H460V276" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="295" y="310" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">PromQL 查询</text>
+<path d="M610 274V363" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="674" y="328" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">定期计算</text>
+<path d="M689 407H784" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="736" y="391" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">告警</text>
+</svg>

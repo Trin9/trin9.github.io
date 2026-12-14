@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="400" viewBox="0 0 1080 400" role="img" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title>缩容稳定窗口保留近期最高建议</title>
+<rect width="1080" height="400" fill="#fff"/>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#526A83"/></marker></defs>
+<text x="540" y="40" text-anchor="middle" font-size="23" font-weight="700" fill="#364D68">同一段历史，两个求值时刻</text>
+<text x="128" y="89" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">t = 0 s</text>
+<rect x="78" y="106" rx="11" width="100" height="54" fill="#FFF1DB"/>
+<text x="128" y="142" text-anchor="middle" font-size="25" font-weight="700" fill="#9C5010">6</text>
+<text x="312" y="89" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">t = 90 s</text>
+<rect x="262" y="106" rx="11" width="100" height="54" fill="#E7F0FF"/>
+<text x="312" y="142" text-anchor="middle" font-size="25" font-weight="700" fill="#2058A0">2</text>
+<text x="496" y="89" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">t = 180 s</text>
+<rect x="446" y="106" rx="11" width="100" height="54" fill="#DDF5ED"/>
+<text x="496" y="142" text-anchor="middle" font-size="25" font-weight="700" fill="#0B705E">3</text>
+<text x="680" y="89" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">t = 270 s</text>
+<rect x="630" y="106" rx="11" width="100" height="54" fill="#E7F0FF"/>
+<text x="680" y="142" text-anchor="middle" font-size="25" font-weight="700" fill="#2058A0">2</text>
+<text x="864" y="89" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">t = 360 s</text>
+<rect x="814" y="106" rx="11" width="100" height="54" fill="#E7F0FF"/>
+<text x="864" y="142" text-anchor="middle" font-size="25" font-weight="700" fill="#2058A0">2</text>
+<text x="971" y="139" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">原始建议</text>
+<rect x="89" y="201" rx="11" width="628" height="59" fill="#FFF1DB"/>
+<text x="403" y="238" text-anchor="middle" font-size="21" font-weight="700" fill="#9C5010">t = 270 s  ·  窗口内仍有 6</text>
+<path d="M718 231H824" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="931" y="239" text-anchor="middle" font-size="22" font-weight="700" fill="#9C5010">保留 6 个</text>
+<rect x="273" y="291" rx="11" width="628" height="59" fill="#DDF5ED"/>
+<text x="587" y="328" text-anchor="middle" font-size="21" font-weight="700" fill="#0B705E">t = 360 s  ·  最高值降为 3</text>
+<path d="M902 321H942" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1000" y="329" text-anchor="middle" font-size="21" font-weight="700" fill="#0B705E">降至 3</text>
+</svg>

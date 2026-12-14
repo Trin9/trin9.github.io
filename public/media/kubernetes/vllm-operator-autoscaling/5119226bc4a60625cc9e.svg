@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="616" viewBox="0 0 1080 616" role="img" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title>请求、实例、指标与副本数之间的关系</title>
+<rect width="1080" height="616" fill="#fff"/>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#526A83"/></marker></defs>
+<rect x="23" y="20" rx="11" width="292" height="84" fill="#E7F0FF"/>
+<text x="169" y="54" text-anchor="middle" font-size="22" font-weight="700" fill="#2058A0">InferenceService</text>
+<text x="169" y="84" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">模型 · 资源规格 · 期望副本数</text>
+<rect x="406" y="20" rx="11" width="268" height="84" fill="#DDF5ED"/>
+<text x="540" y="54" text-anchor="middle" font-size="22" font-weight="700" fill="#0B705E">推理服务 Operator</text>
+<text x="540" y="84" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">协调声明并回填运行状态</text>
+<rect x="761" y="20" rx="11" width="294" height="84" fill="#E7F0FF"/>
+<text x="908" y="54" text-anchor="middle" font-size="22" font-weight="700" fill="#2058A0">Deployment · Service</text>
+<text x="908" y="84" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">Pod 模板与后端选择器</text>
+<path d="M315 62H404" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M674 62H759" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="23" y="224" rx="11" width="292" height="84" fill="#EFEAFF"/>
+<text x="169" y="258" text-anchor="middle" font-size="22" font-weight="700" fill="#6140A0">HPA</text>
+<text x="169" y="288" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">按单副本目标计算期望值</text>
+<path d="M169 224V106" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="254" y="171" text-anchor="middle" font-size="18" font-weight="400" fill="#6140A0">写 /scale</text>
+<rect x="406" y="224" rx="11" width="268" height="84" fill="#FFF1DB"/>
+<text x="540" y="258" text-anchor="middle" font-size="22" font-weight="700" fill="#9C5010">推理网关</text>
+<text x="540" y="288" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">按模型查找就绪地址</text>
+<rect x="761" y="224" rx="11" width="294" height="84" fill="#FFF1DB"/>
+<text x="908" y="258" text-anchor="middle" font-size="22" font-weight="700" fill="#9C5010">vLLM Pod</text>
+<text x="908" y="288" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">每个实例占用一张 T4</text>
+<path d="M674 266H759" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="717" y="251" text-anchor="middle" font-size="17" font-weight="400" fill="#9C5010">请求</text>
+<path d="M908 104V222" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="971" y="172" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">维护副本</text>
+<path d="M797 104V155H540V222" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="666" y="141" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">Service 与 Endpoints</text>
+<rect x="23" y="428" rx="11" width="292" height="84" fill="#EFEAFF"/>
+<text x="169" y="462" text-anchor="middle" font-size="22" font-weight="700" fill="#6140A0">KEDA</text>
+<text x="169" y="492" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">提供外部指标并管理 HPA</text>
+<rect x="406" y="428" rx="11" width="268" height="84" fill="#DDF5ED"/>
+<text x="540" y="462" text-anchor="middle" font-size="22" font-weight="700" fill="#0B705E">Prometheus</text>
+<text x="540" y="492" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">保存各副本的指标</text>
+<rect x="761" y="428" rx="11" width="294" height="84" fill="#E7F0FF"/>
+<text x="908" y="462" text-anchor="middle" font-size="22" font-weight="700" fill="#2058A0">ServiceMonitor</text>
+<text x="908" y="492" text-anchor="middle" font-size="18" font-weight="400" fill="#364D68">选择服务与指标端口</text>
+<path d="M169 428V310" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="235" y="377" text-anchor="middle" font-size="18" font-weight="400" fill="#6140A0">外部指标</text>
+<path d="M406 470H317" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="362" y="454" text-anchor="middle" font-size="18" font-weight="400" fill="#0B705E">总量</text>
+<path d="M761 470H676" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="718" y="454" text-anchor="middle" font-size="17" font-weight="400" fill="#364D68">配置</text>
+<path d="M540 428V368H908V310" stroke="#526A83" stroke-width="2.4" fill="none" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="724" y="355" text-anchor="middle" font-size="18" font-weight="400" fill="#0B705E">抓取每个 Pod 的 /metrics</text>
+<rect x="23" y="542" rx="11" width="1032" height="52" fill="#F0F3F8"/>
+<text x="539" y="576" text-anchor="middle" font-size="19" font-weight="400" fill="#364D68">一个新副本开始分担流量，需要先获得 GPU、加载模型、通过就绪检查，再被网关发现。</text>
+</svg>

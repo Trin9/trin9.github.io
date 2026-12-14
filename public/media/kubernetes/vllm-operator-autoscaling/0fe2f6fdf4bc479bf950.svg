@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 336" width="1000" height="336" role="img" aria-labelledby="t d" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="t">同样是 waiting = 0，引擎里的负载可以相差很大</title><desc id="d">示意引擎最多同时运行四条单序列请求。运行一条或四条时，等待队列都可以为空。此时再到达两条，才会出现积压。</desc>
+<rect x="0" y="0" width="1000" height="336" rx="0" fill="#FFFFFF"/>
+<text x="25" y="37" font-size="23" font-weight="700" fill="#26364B" text-anchor="start">同样是 waiting = 0，引擎里的负载可以相差很大</text>
+<line x1="25" y1="56" x2="975" y2="56" stroke="#D8E1EC" stroke-width="1" />
+<text x="28" y="90" font-size="18" font-weight="700" fill="#53677F" text-anchor="start">调度后的状态</text>
+<text x="461" y="90" font-size="18" font-weight="700" fill="#326ABD" text-anchor="middle">运行中  ·  running</text>
+<text x="764" y="90" font-size="18" font-weight="700" fill="#AC570C" text-anchor="middle">等待调度  ·  waiting</text>
+<rect x="23" y="107" width="954" height="52" rx="6" fill="#FAFBFE"/>
+<text x="33" y="140" font-size="18" font-weight="700" fill="#26364B" text-anchor="start">只有 A 在生成</text>
+<rect x="320" y="113" width="52" height="40" rx="6" fill="#E5EFFE"/>
+<text x="346" y="141" font-size="20" font-weight="700" fill="#326ABD" text-anchor="middle">A</text>
+<rect x="380" y="113" width="52" height="40" rx="6" fill="#EAEFF5"/>
+<text x="406" y="141" font-size="20" font-weight="700" fill="#53677F" text-anchor="middle">·</text>
+<rect x="440" y="113" width="52" height="40" rx="6" fill="#EAEFF5"/>
+<text x="466" y="141" font-size="20" font-weight="700" fill="#53677F" text-anchor="middle">·</text>
+<rect x="500" y="113" width="52" height="40" rx="6" fill="#EAEFF5"/>
+<text x="526" y="141" font-size="20" font-weight="700" fill="#53677F" text-anchor="middle">·</text>
+<rect x="676" y="113" width="52" height="40" rx="6" fill="#EAEFF5"/>
+<text x="702" y="141" font-size="20" font-weight="700" fill="#53677F" text-anchor="middle">·</text>
+<rect x="736" y="113" width="52" height="40" rx="6" fill="#EAEFF5"/>
+<text x="762" y="141" font-size="20" font-weight="700" fill="#53677F" text-anchor="middle">·</text>
+<text x="594" y="141" font-size="19" font-weight="700" fill="#326ABD" text-anchor="middle">1 条</text>
+<text x="845" y="141" font-size="19" font-weight="700" fill="#53677F" text-anchor="middle">0 条</text>
+<rect x="23" y="165" width="954" height="52" rx="6" fill="#F3F6FA"/>
+<text x="33" y="198" font-size="18" font-weight="700" fill="#26364B" text-anchor="start">B、C、D 加入批次</text>
+<rect x="320" y="171" width="52" height="40" rx="6" fill="#E5EFFE"/>
+<text x="346" y="199" font-size="20" font-weight="700" fill="#326ABD" text-anchor="middle">A</text>
+<rect x="380" y="171" width="52" height="40" rx="6" fill="#E5EFFE"/>
+<text x="406" y="199" font-size="20" font-weight="700" fill="#326ABD" text-anchor="middle">B</text>
+<rect x="440" y="171" width="52" height="40" rx="6" fill="#E5EFFE"/>
+<text x="466" y="199" font-size="20" font-weight="700" fill="#326ABD" text-anchor="middle">C</text>
+<rect x="500" y="171" width="52" height="40" rx="6" fill="#E5EFFE"/>
+<text x="526" y="199" font-size="20" font-weight="700" fill="#326ABD" text-anchor="middle">D</text>
+<rect x="676" y="171" width="52" height="40" rx="6" fill="#EAEFF5"/>
+<text x="702" y="199" font-size="20" font-weight="700" fill="#53677F" text-anchor="middle">·</text>
+<rect x="736" y="171" width="52" height="40" rx="6" fill="#EAEFF5"/>
+<text x="762" y="199" font-size="20" font-weight="700" fill="#53677F" text-anchor="middle">·</text>
+<text x="594" y="199" font-size="19" font-weight="700" fill="#326ABD" text-anchor="middle">4 条</text>
+<text x="845" y="199" font-size="19" font-weight="700" fill="#53677F" text-anchor="middle">0 条</text>
+<rect x="23" y="223" width="954" height="52" rx="6" fill="#FAFBFE"/>
+<text x="33" y="256" font-size="18" font-weight="700" fill="#26364B" text-anchor="start">E、F 到达，暂时排队</text>
+<rect x="320" y="229" width="52" height="40" rx="6" fill="#E5EFFE"/>
+<text x="346" y="257" font-size="20" font-weight="700" fill="#326ABD" text-anchor="middle">A</text>
+<rect x="380" y="229" width="52" height="40" rx="6" fill="#E5EFFE"/>
+<text x="406" y="257" font-size="20" font-weight="700" fill="#326ABD" text-anchor="middle">B</text>
+<rect x="440" y="229" width="52" height="40" rx="6" fill="#E5EFFE"/>
+<text x="466" y="257" font-size="20" font-weight="700" fill="#326ABD" text-anchor="middle">C</text>
+<rect x="500" y="229" width="52" height="40" rx="6" fill="#E5EFFE"/>
+<text x="526" y="257" font-size="20" font-weight="700" fill="#326ABD" text-anchor="middle">D</text>
+<rect x="676" y="229" width="52" height="40" rx="6" fill="#FFF0D6"/>
+<text x="702" y="257" font-size="20" font-weight="700" fill="#AC570C" text-anchor="middle">E</text>
+<rect x="736" y="229" width="52" height="40" rx="6" fill="#FFF0D6"/>
+<text x="762" y="257" font-size="20" font-weight="700" fill="#AC570C" text-anchor="middle">F</text>
+<text x="594" y="257" font-size="19" font-weight="700" fill="#326ABD" text-anchor="middle">4 条</text>
+<text x="845" y="257" font-size="19" font-weight="700" fill="#AC570C" text-anchor="middle">2 条</text>
+<line x1="25" y1="288" x2="975" y2="288" stroke="#D8E1EC" stroke-width="1" />
+<text x="28" y="317" font-size="17" font-weight="400" fill="#53677F" text-anchor="start">示意条件：每个请求只生成一条序列，同时最多运行 4 条，期间没有请求完成。</text>
+</svg>
