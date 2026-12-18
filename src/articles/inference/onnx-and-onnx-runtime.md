@@ -6,7 +6,7 @@ tags:
   - ONNX
   - ONNX Runtime
   - Go
-sourceId: 6b67a348873a4f8da76cf05a50cfebdee1b1e7faa0ebcd06d6c8c15c8ab83fc4
+sourceId: ae70bdfd0e13a9a744fc89451d25abcdc6c1b54083ec10261db577b7897dafe3
 ---
 
 这篇笔记讲一个问题：**模型在 Python 里训练好之后，怎样用一个中立的文件交给别的语言、别的运行时去推理。** 它分两部分：
@@ -120,6 +120,8 @@ IR 版本: 8 | 算子集: [('ai.onnx', 13)]
 
 想“看图”可以用可视化工具 [Netron](https://netron.app)，它能直接打开 `.onnx` 文件，查看节点、属性和权重形状。
 
+这里的计算图描述模型怎样从输入算出输出。PyTorch eager 在一次前向执行时还会建立另一种依赖图，供 `backward()` 计算梯度。两张图都表达计算依赖，节点的用途不同。用同一个线性模型对照看，可以接着读 <a href="https://trin9.github.io/pytorch/pytorch-autograd/">PyTorch 自动求导机制</a>。
+
 ### 2. 算子与 opset：版本是怎么管的
 
 每个算子由三元组 **（domain, op_type, since_version）** 标识 **[文档]**。同一个算子的语义如果变了，就会以新的 `since_version` 出现；模型通过 `opset_import` 声明“我要用某个域的第几版算子集”，运行时按这个版本解释每个节点。规范里的原则是：**算子的语义变化必须引入新的算子版本**，所以已经导出的老模型不会因为运行时升级而悄悄改变含义。
@@ -137,7 +139,7 @@ IR 版本: 8 | 算子集: [('ai.onnx', 13)]
 
 ### 4. 子图与控制流
 
-分支和循环用 `If`、`Loop`、`Scan` 这类算子表达，分支体和循环体是嵌套的子图 **[文档]**。这意味着“把 Python 的 `if` 原样搬进 ONNX”是不行的：导出器要么把一次执行路径录成静态图（trace，见第三章），要么把 `if` 翻译成 `If` 算子（需要脚本化）。
+分支和循环用 `If`、`Loop`、`Scan` 这类算子表达，分支体和循环体是嵌套的子图 **[文档]**。旧版 tracing 可能只录下示例输入实际走过的分支（第三章有实测）。如果用现在的 `torch.export` 路径导出依赖张量数值的分支，可以用 `torch.cond` 显式表达，再确认导出的图和两条路径的输出。[PyTorch 控制流导出示例](https://docs.pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html)
 
 ### 5. 大模型与外部数据
 
@@ -147,11 +149,13 @@ protobuf 单个文件有大小上限（约 2 GB），所以大模型把权重放
 
 ## 三、怎样得到 ONNX：导出与验证
 
-> **本章要点：** 导出 = 用一个示例输入把前向计算“录”下来，得到一张静态图。所以要警惕三件事：batch 维有没有标成动态、Python 里的控制流是不是被固化了、模型是不是在推理模式。导出之后必须做三步验证：结构检查、与原框架数值对拍、多个 batch 大小都能跑。
+> **本章要点：** 导出器用示例输入捕获前向计算，再转换成 ONNX 图。要检查三件事：batch 维有没有标成动态、输入相关的控制流是否按预期保留、模型是不是在推理模式。导出之后做结构检查、与原框架数值对拍，并用多个 batch 大小验证。下面的实测来自旧版导出路径。
 
 ### 1. PyTorch 的两种导出器
 
-PyTorch 提供两套导出器：基于 TorchScript 的（自 1.2 起就有，用 `torch.jit.trace` 录制静态图）和基于 TorchDynamo 的（在 2.2 的文档里被标为 Beta，面向 2.0 及更新版本）**[文档]**。我们用的是前者，也就是 `torch.onnx.export` 的默认行为。下面是在训练机（torch 2.2.0a0，CPU）上实际运行的导出：
+下面的实测在训练机（torch 2.2.0a0，CPU）上完成，用的是当时 `torch.onnx.export` 默认的 TorchScript 路径，动态维度用 `dynamic_axes` 指定。
+
+从 PyTorch 2.9 开始，`torch.onnx.export` 默认 `dynamo=True`，使用基于 `torch.export` 的导出路径，动态尺寸优先用 `dynamic_shapes` 指定。在新版复刻下面的旧路径实验时，可以显式传 `dynamo=False`。[PyTorch ONNX 导出文档](https://docs.pytorch.org/docs/2.16/onnx.html#torch.onnx.export)
 
 ```python
 import torch, torch.nn as nn
@@ -185,7 +189,7 @@ torch.onnx.export(m, x, "b_fixed.onnx", input_names=["x"], output_names=["output
 
 而 `a_dynamic.onnx`（标了 `dynamic_axes`）batch = 2 和 5 都能跑。
 
-**（2）Python 的控制流被固化。** 导出器只录下示例输入走过的那条路径，`if` 本身不会进图（TorchScript 导出器的已知限制：**不记录控制流**）**[文档]**。下面的模型用 `x.sum() > 0` 的正数输入导出，图里只剩一个“乘 2”的 `Mul`，PyTorch 还给出了 `TracerWarning`（“把张量转成 Python 布尔值可能让 trace 不正确”）。换一个负数输入再看 **[实测]**：
+**（2）Python 的控制流被固化。** 在这里的 TorchScript tracing 路径中，导出器只录下示例输入走过的那条路径。下面的模型用全正数输入导出，图里只剩一个“乘 2”的 `Mul`，PyTorch 还给出了 `TracerWarning`（“把张量转成 Python 布尔值可能让 trace 不正确”）。换一个负数输入再看 **[实测]**：
 
 ```python
 class Branchy(nn.Module):
@@ -197,9 +201,9 @@ class Branchy(nn.Module):
 # 之后用 x = -3 推理：ONNX 输出 -6；而 Python 代码的真实结果是 x - 1 = -4
 ```
 
-数据相关的分支要么改写成张量运算（如 `torch.where`），要么用脚本化导出，并且要用**覆盖了各个分支的输入**做对拍。
+如果两边都能无条件计算，可以考虑用 `torch.where` 从两个张量里选结果。要保留条件执行，可以按当前导出路径的要求用 `torch.cond` 表达分支。导出后用**覆盖各个分支的输入**做对拍。
 
-**（3）模型状态与输入签名。** 导出前先 `model.eval()`。导出器的 `training` 参数默认就是推理模式（`TrainingMode.EVAL`）**[文档]**，所以导出本身一般不会因为没切 eval 而出错；真正的陷阱是**拿训练模式下的 PyTorch 输出当参考**去对拍（Dropout 还开着，永远对不上）。导出器还可能裁掉没被用到的输入，所以**以导出后的图签名为准**（用第二章的代码打印一遍 `graph.input`），而不是以你写 `forward` 时的参数为准 **[通行经验]**。
+**（3）模型状态与输入签名。** 导出推理模型前先 `model.eval()`，生成 PyTorch 对拍输出时也用评估模式。这样 Dropout 会关闭，通常配置下的 BatchNorm 会使用已记录的统计量。导出器还可能裁掉没被用到的输入，所以接入运行时时以导出后的图签名为准，可以用第二章的代码打印 `graph.input`。
 
 ### 3. 导出后必做的三步验证
 
@@ -521,7 +525,7 @@ outs, _ := model.GetOutputTensors()                                      // outs
 
 - **导出与交付**：rank 0 用样例输入导出 ONNX，输入为三组张量，输出名 `output`，batch 维动态（导出器可能裁掉未使用的输入，要查实际图签名）。一个版本包含模型、元数据、三类编码器和线上指标文件，由脚本打包并登记。**三个版本号**分别用于推理服务、模型仓库和业务模型。预测请求携带业务模型版本和输入。
 - **数值检查**：批次 2（五个开关全开）与批次 1（三个开关）各自训练导出的两个 ONNX，在 5 组输入上最大差 8.2e-8 – 7.2e-7，阈值 1e-6，不逐位相同；这是两个 ONNX 之间的差，不是 PyTorch 对 ONNX 的对照，**没有自动的 PyTorch ↔ ONNX 校验** **[实测]**。
-- **运行时**：ONNX Runtime 1.19.2；`intra_op_num_threads` 取自服务配置里单独设置的线程数，实际是 1，与命令行里 10 个 HTTP 线程无关 **[代码，已在测试 Pod 上核实]**。一次 `predict` 平均 549 ms，ONNX Runtime 只有 41 ms（约 7.5%），其余是 Python 前处理 **[实测]**（详见 [GIL 笔记下篇](../../python/python-gil/#%E4%B8%8B%E7%AF%87%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5%E8%A6%81%E7%82%B9%E6%80%BB%E7%BB%93)）。
+- **运行时**：ONNX Runtime 1.19.2；`intra_op_num_threads` 取自服务配置里单独设置的线程数，实际是 1，与命令行里 10 个 HTTP 线程无关 **[代码，已在测试 Pod 上核实]**。一次 `predict` 平均 549 ms，ONNX Runtime 只有 41 ms（约 7.5%），其余是 Python 前处理 **[实测]**（详见 <a href="https://trin9.github.io/python/python-gil/#%E4%B8%8B%E7%AF%87%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5%E8%A6%81%E7%82%B9%E6%80%BB%E7%BB%93">GIL 笔记下篇</a>）。
 - **版本错配静默失败**：一次线上故障中，四个分片近 30 分钟收到表示成功的状态码和空数据 **[文档：项目文档记录]**。
 - **opset**：这条线导出的 opset 版本，文档里没有记录 **[待核实]**。
 
@@ -615,7 +619,7 @@ batch 维没标成动态、数据相关的分支被固化、拿训练模式的�
 | champion / candidate / canary | registry 状态机里的“当前线上版本 / 候选版本 / 灰度版本”（canary 目前只是状态标签） |
 | 配置中心 / 测试环境 | 发布配置开关的组件 / 验证改动的环境 |
 | 特征服务 | 项目里为线上特征与模型预测提供数据的服务 |
-| DDP / Gloo / NCCL | 分布式数据并行 / CPU 集合通信库 / GPU 集合通信库，见 [通信笔记](../../pytorch/pytorch-ddp/) |
+| DDP / Gloo / NCCL | 分布式数据并行 / CPU 集合通信库 / GPU 集合通信库，见 <a href="https://trin9.github.io/pytorch/pytorch-ddp/">通信笔记</a> |
 | generation | 一组正在服务的模型池与 bundle；切换模型就是切换 generation |
 
 ---
@@ -643,4 +647,4 @@ batch 维没标成动态、数据相关的分支被固化、拿训练模式的�
 - **PyTorch 导出：** [torch.onnx（2.2）](https://docs.pytorch.org/docs/2.2/onnx.html)。
 - **Go 实现：** [yalue/onnxruntime_go](https://github.com/yalue/onnxruntime_go)；[onnx-go](https://github.com/oramasearch/onnx-go)（原 `owulveryck/onnx-go`，2024-05-31 被作者归档，后转给 Orama 恢复维护；模块路径不变，最新 tag 仍是 v0.5.0）；[AdvancedClimateSystems/gonnx](https://github.com/AdvancedClimateSystems/gonnx)。
 - **可视化：** [Netron](https://netron.app)。
-- **相关笔记：** [GIL 笔记](../../python/python-gil/)（ONNX Runtime 的 `run` 释放 GIL、推理服务里的线程与进程）；[DDP 与通信](../../pytorch/pytorch-ddp/)。
+- **相关笔记：** <a href="https://trin9.github.io/python/python-gil/">GIL 笔记</a>（ONNX Runtime 的 `run` 释放 GIL、推理服务里的线程与进程）；<a href="https://trin9.github.io/pytorch/pytorch-ddp/">DDP 与通信</a>。
