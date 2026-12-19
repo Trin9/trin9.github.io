@@ -8,10 +8,14 @@ import config from "./blog.config.json" with { type: "json" }
 const url = new URL(process.env.BLOG_SITE ?? config.site)
 
 function renderMath(node, context) {
-  context.replaceNode(node, {
+  const parent = node.type === "inlineMath" ? context.parent(node) : undefined
+  const standalone = parent?.type === "paragraph" && parent.children.length === 1 &&
+    context.source.startsWith("$$", node.position.start.offset)
+
+  context.replaceNode(standalone ? parent : node, {
     type: "html",
     value: katex.renderToString(node.value, {
-      displayMode: node.type === "math",
+      displayMode: node.type === "math" || standalone,
       throwOnError: false,
       strict: "ignore",
     }),
@@ -39,7 +43,12 @@ export default defineConfig({
         foldableCallouts,
         { name: "wrap-tables", element: { filter: ["table"], visit: wrapTable } },
       ],
-      mdastPlugins: [{ name: "render-math", math: renderMath, inlineMath: renderMath }],
+      mdastPlugins: [{
+        name: "render-math",
+        options: { position: true },
+        math: renderMath,
+        inlineMath: renderMath,
+      }],
     }),
     shikiConfig: { themes: { dark: "github-dark" }, defaultColor: false },
   },

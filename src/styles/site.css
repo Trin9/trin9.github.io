@@ -492,6 +492,7 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 .image-viewer-stage img.is-zoomed { cursor: grab; touch-action: none; }
 .image-viewer-stage img.is-zoomed:active { cursor: grabbing; }
 .prose .katex-display { padding-block: .2rem; overflow-x: auto; overflow-y: hidden; }
+.prose .katex-display > .katex { width: max-content; min-width: 100%; }
 
 .prose .table-scroll {
   max-width: 100%;
