@@ -1,6 +1,6 @@
 ---
 title: PyTorch 分布式数据并行（DDP）核心原理与通信架构
-date: 2026-12-11
+date: 2026-11-03
 description: 拆解 DDP 的单步训练、梯度分桶与通信重叠，并对照 NCCL、Gloo 和底层互联的分工。
 tags:
   - PyTorch
