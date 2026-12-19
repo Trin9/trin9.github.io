@@ -1,6 +1,11 @@
 {
   "title": "Trin",
   "site": "https://trin9.github.io/",
+  "collections": {
+    "tech": "Tech",
+    "read": "Read",
+    "thought": "Thought"
+  },
   "sections": {
     "communication": "Communication",
     "inference": "Inference",

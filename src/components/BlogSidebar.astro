@@ -1,6 +1,7 @@
 ---
 import config from "../../blog.config.json" with { type: "json" }
 
+const { tags } = Astro.props
 const contacts = [
   { label: "GitHub", href: config.githubProfile },
   { label: "Email", href: config.email ? `mailto:${config.email}` : undefined },
@@ -36,4 +37,13 @@ const contacts = [
       })}
     </ul>
   </section>
+  {tags.length > 0 && (
+    <section data-tag-filters hidden>
+      <h2 class="sidebar-heading">Tags</h2>
+      <div class="info-card feed-tags" role="group" aria-label="Filter by tag">
+        <button type="button" data-tag="" aria-pressed="true">All</button>
+        {tags.map((tag: string) => <button type="button" data-tag={tag} aria-pressed="false">#{tag}</button>)}
+      </div>
+    </section>
+  )}
 </aside>

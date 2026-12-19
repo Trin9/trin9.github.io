@@ -1,11 +1,12 @@
 ---
 import config from "../../blog.config.json" with { type: "json" }
-import { href } from "../articles.mjs"
+import { defaultCollection, href } from "../articles.mjs"
 import BlogSidebar from "../components/BlogSidebar.astro"
 import CategoryNav from "../components/CategoryNav.astro"
+import CollectionNav from "../components/CollectionNav.astro"
 import "../styles/site.css"
 
-const { title, description, feed = false, hasArticleNav = false } = Astro.props
+const { title, description, feed = false, article = false, hasArticleNav = false, collection = defaultCollection, tags = [] } = Astro.props
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -35,22 +36,31 @@ const { title, description, feed = false, hasArticleNav = false } = Astro.props
       </div>
     </header>
     {feed ? (
-      <div class="frame feed-grid">
+      <post-filter class="frame feed-grid">
         <aside class="category-aside">
           <h2 class="sidebar-heading">Topics</h2>
-          <CategoryNav />
+          <CategoryNav collection={collection} />
         </aside>
         <main id="main" tabindex="-1" class="feed-main">
+          <CollectionNav collection={collection} />
           <details class="compact-categories">
             <summary>Topics</summary>
-            <CategoryNav />
+            <CategoryNav collection={collection} />
           </details>
           <slot />
         </main>
-        <BlogSidebar />
-      </div>
+        <BlogSidebar tags={tags} />
+      </post-filter>
     ) : (
-      <div class:list={["reading-frame", { "with-article-nav": hasArticleNav }]}>
+      <div class:list={["reading-frame", { "with-post-tree": article, "with-article-nav": hasArticleNav }]}>
+        {article && <aside class="category-aside">
+          <h2 class="sidebar-heading">Topics</h2>
+          <CategoryNav collection={collection} />
+        </aside>}
+        {article && <details class="compact-categories">
+          <summary>Topics</summary>
+          <CategoryNav collection={collection} />
+        </details>}
         {hasArticleNav && <slot name="article-nav" />}
         <main id="main" tabindex="-1"><slot /></main>
       </div>

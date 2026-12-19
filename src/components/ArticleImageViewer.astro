@@ -1,25 +1,39 @@
-<dialog class="image-viewer" aria-label="Image preview">
-  <div class="image-viewer-toolbar">
-    <button type="button" class="image-viewer-zoom" aria-pressed="false">Zoom in</button>
-    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+<dialog class="image-viewer" aria-label="Image preview. Scroll or use plus and minus to zoom. Press Escape to close.">
+  <div class="image-viewer-scroll" tabindex="-1" autofocus>
+    <div class="image-viewer-stage"><img alt="" draggable="false" /></div>
   </div>
-  <div class="image-viewer-scroll"><img alt="" /></div>
 </dialog>
 
 <script>
   const viewer = document.querySelector<HTMLDialogElement>(".image-viewer")
   if (viewer) {
     const preview = viewer.querySelector("img")!
-    const scrollArea = viewer.querySelector(".image-viewer-scroll")!
-    const zoom = viewer.querySelector<HTMLButtonElement>(".image-viewer-zoom")!
-
+    const area = viewer.querySelector<HTMLElement>(".image-viewer-scroll")!
+    let trigger: HTMLButtonElement | undefined
     let readingPosition = 0
+    let zoom = 1
+    let drag: { id: number; x: number; y: number } | undefined
 
-    function setZoom(expanded: boolean) {
-      scrollArea.classList.toggle("is-zoomed", expanded)
-      zoom.setAttribute("aria-pressed", String(expanded))
-      zoom.textContent = expanded ? "Fit image" : "Zoom in"
-      if (!expanded) scrollArea.scrollTo(0, 0)
+    function sizeImage() {
+      if (!viewer!.open || !preview.naturalWidth || !preview.naturalHeight) return
+      const fit = Math.min(area.clientWidth / preview.naturalWidth, area.clientHeight / preview.naturalHeight)
+      preview.style.width = String(preview.naturalWidth * fit * zoom) + "px"
+      preview.classList.toggle("is-zoomed", zoom > 1)
+    }
+
+    function zoomAt(factor: number, x: number, y: number) {
+      const before = preview.getBoundingClientRect()
+      if (!before.width || !before.height) return
+      const nextZoom = Math.max(1, Math.min(6, zoom * factor))
+      if (nextZoom === zoom) return
+      const imageX = (x - before.left) / before.width
+      const imageY = (y - before.top) / before.height
+
+      zoom = nextZoom
+      sizeImage()
+      const after = preview.getBoundingClientRect()
+      area.scrollLeft += after.left + imageX * after.width - x
+      area.scrollTop += after.top + imageY * after.height - y
     }
 
     for (const image of document.querySelectorAll<HTMLImageElement>(".prose img")) {
@@ -28,26 +42,59 @@
       const button = document.createElement("button")
       button.type = "button"
       button.className = "image-preview-trigger"
-      button.setAttribute("aria-label", image.alt ? `Enlarge image: ${image.alt}` : "Enlarge image")
+      button.setAttribute("aria-label", image.alt ? "Enlarge image: " + image.alt : "Enlarge image")
       button.addEventListener("click", () => {
-        preview.src = image.currentSrc || image.src
-        preview.alt = image.alt
+        trigger = button
         readingPosition = window.scrollY
+        zoom = 1
+        preview.alt = image.alt
+        preview.src = image.currentSrc || image.src
         viewer.showModal()
+        area.focus({ preventScroll: true })
+        sizeImage()
       })
 
       image.before(button)
       button.append(image)
     }
 
-    zoom.addEventListener("click", () => setZoom(zoom.getAttribute("aria-pressed") === "false"))
-    viewer.addEventListener("close", () => {
-      setZoom(false)
-      preview.removeAttribute("src")
-      window.scrollTo(0, readingPosition)
+    preview.addEventListener("load", sizeImage)
+    window.addEventListener("resize", sizeImage)
+    viewer.addEventListener("wheel", event => {
+      event.preventDefault()
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? area.clientHeight : 1
+      zoomAt(Math.exp(-event.deltaY * unit * .002), event.clientX, event.clientY)
+    }, { passive: false })
+    viewer.addEventListener("keydown", event => {
+      if (!["+", "=", "-"].includes(event.key)) return
+      event.preventDefault()
+      const bounds = area.getBoundingClientRect()
+      zoomAt(event.key === "-" ? .8 : 1.25, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2)
     })
-    viewer.addEventListener("click", (event) => {
-      if (event.target === viewer) viewer.close()
+
+    preview.addEventListener("pointerdown", event => {
+      if (zoom <= 1 || event.button !== 0) return
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY }
+      preview.setPointerCapture(event.pointerId)
+    })
+    preview.addEventListener("pointermove", event => {
+      if (drag?.id !== event.pointerId) return
+      area.scrollBy(drag.x - event.clientX, drag.y - event.clientY)
+      drag.x = event.clientX
+      drag.y = event.clientY
+    })
+    preview.addEventListener("lostpointercapture", () => { drag = undefined })
+    viewer.addEventListener("click", event => {
+      if (event.target !== preview) viewer.close()
+    })
+    viewer.addEventListener("close", () => {
+      if (viewer.open) return
+      area.scrollTo(0, 0)
+      preview.removeAttribute("src")
+      preview.style.removeProperty("width")
+      preview.classList.remove("is-zoomed")
+      trigger?.focus({ preventScroll: true })
+      window.scrollTo(0, readingPosition)
     })
   }
 </script>

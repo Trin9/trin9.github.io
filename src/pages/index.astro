@@ -2,8 +2,10 @@
 import config from "../../blog.config.json" with { type: "json" }
 import Site from "../layouts/Site.astro"
 import PostList from "../components/PostList.astro"
-import { posts } from "../articles.mjs"
+import { defaultCollection, postsIn, tagsFor, titleFor } from "../articles.mjs"
+
+const posts = postsIn(defaultCollection)
 ---
-<Site title={config.title} feed>
-  <PostList posts={posts} title="All Posts" />
+<Site title={config.title} feed collection={defaultCollection} tags={tagsFor(posts)}>
+  <PostList posts={posts} title={titleFor(defaultCollection)} />
 </Site>

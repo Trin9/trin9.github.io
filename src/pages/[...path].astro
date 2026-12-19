@@ -3,7 +3,7 @@ import Site from "../layouts/Site.astro"
 import PostList from "../components/PostList.astro"
 import ArticleContents from "../components/ArticleContents.astro"
 import ArticleProse from "../components/ArticleProse.astro"
-import { href, posts, publicationDate, sections, titleFor } from "../articles.mjs"
+import { collectionFor, href, posts, postsIn, publicationDate, sections, tagsFor, titleFor } from "../articles.mjs"
 
 export function getStaticPaths() {
   const sectionPaths = new Set(sections)
@@ -24,9 +24,11 @@ const title = post?.frontmatter.title ?? titleFor(path)
 const Content = post?.Content
 const date = publicationDate(post?.frontmatter.date)
 const headings = post?.getHeadings().filter(({ depth }) => depth >= 2 && depth <= 3) ?? []
+const collection = collectionFor(path)
+const entries = post ? [] : postsIn(path)
 const parent = path.split("/").slice(0, -1).join("/")
 ---
-<Site title={title} description={post?.frontmatter.description} feed={!post} hasArticleNav={headings.length > 0}>
+<Site title={title} description={post?.frontmatter.description} feed={!post} article={!!post} collection={collection} tags={tagsFor(entries)} hasArticleNav={headings.length > 0}>
   <Fragment slot="article-nav">
     {headings.length > 0 && <ArticleContents headings={headings} />}
   </Fragment>
@@ -38,17 +40,17 @@ const parent = path.split("/").slice(0, -1).join("/")
         {date && <time class="post-date" datetime={date}>{date}</time>}
         {post.frontmatter.tags?.length > 0 && <ul class="post-tags" aria-label="Post tags">
           {post.frontmatter.tags.map((tag) => (
-            <li><a class="meta-tag" href={href() + "?tag=" + encodeURIComponent(tag)}>#{tag}</a></li>
+            <li><a class="meta-tag" href={href("blog") + "?tag=" + encodeURIComponent(tag)}>#{tag}</a></li>
           ))}
         </ul>}
       </header>
       <ArticleProse><Content /></ArticleProse>
       <nav class="article-footer" aria-label="Reading navigation">
-        <a href={href()}>← Back to all posts</a>
+        <a href={href("blog")}>← Back to all posts</a>
         <a href="#top">↑ Back to top</a>
       </nav>
     </article>
   ) : (
-    <PostList title={title} posts={posts.filter((entry) => entry.path.startsWith(path + "/"))} />
+    <PostList title={title} posts={entries} />
   )}
 </Site>

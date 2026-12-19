@@ -1,68 +1,46 @@
 ---
 import { href, publicationDate, titleFor } from "../articles.mjs"
-import CategoryNav from "./CategoryNav.astro"
 
 const { posts, title } = Astro.props
-const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? []))]
-  .sort((a, b) => a.localeCompare(b))
 ---
-<post-filter>
-  <div class="feed-controls" data-controls hidden>
-    <label class="search-field">
-      <span>Search posts</span>
-      <input type="search" placeholder="Title, summary, or tag" autocomplete="off" />
-    </label>
-    {tags.length > 0 && <div class="feed-tags" role="group" aria-label="Filter by tag">
-      <button type="button" data-tag="" aria-pressed="true">All</button>
-      {tags.map((tag) => <button type="button" data-tag={tag} aria-pressed="false">#{tag}</button>)}
-    </div>}
-  </div>
-  <header class="feed-heading">
-    <h1 class="visually-hidden">{title}</h1>
-    <details class="topic-switch">
-      <summary>{title}</summary>
-      <div class="topic-menu"><CategoryNav label="Switch topic" /></div>
-    </details>
-    <p class="search-count" data-count role="status">{posts.length} {posts.length === 1 ? "post" : "posts"}</p>
-  </header>
-  <ul class="posts">
-    {posts.map(({ path, frontmatter }) => {
-      const parent = path.split("/").slice(0, -1).join("/")
-      const tags = frontmatter.tags ?? []
-      const date = publicationDate(frontmatter.date)
-      return (
-        <li class="post-card" data-post data-tags={JSON.stringify(tags)}
-          data-search={[frontmatter.title, frontmatter.description, ...tags].filter(Boolean).join(" ")}>
-          {parent && <a class="post-type" href={href(parent)}>{titleFor(parent)}</a>}
-          <h2><a href={href(path)}>{frontmatter.title}</a></h2>
-          {date && <time class="post-date" datetime={date}>{date}</time>}
-          {frontmatter.description && <p>{frontmatter.description}</p>}
-          {tags.length > 0 && <ul class="post-tags" aria-label="Post tags">
-            {tags.map((tag) => <li><a class="meta-tag" href={href() + "?tag=" + encodeURIComponent(tag)}>#{tag}</a></li>)}
-          </ul>}
-        </li>
-      )
-    })}
-  </ul>
-  <p class="empty-state" data-empty hidden={posts.length > 0}>No matching posts.</p>
-</post-filter>
+<div class="feed-controls" data-controls hidden>
+  <label class="search-field">
+    <span>Search posts</span>
+    <input type="search" placeholder="Title, summary, or tag" autocomplete="off" />
+  </label>
+</div>
+<header class="feed-heading">
+  <h1>{title}</h1>
+  <p class="search-count" data-count role="status">{posts.length} {posts.length === 1 ? "post" : "posts"}</p>
+</header>
+<ul class="posts">
+  {posts.map(({ path, frontmatter }) => {
+    const parent = path.split("/").slice(0, -1).join("/")
+    const tags = frontmatter.tags ?? []
+    const date = publicationDate(frontmatter.date)
+    return (
+      <li class="post-card" data-post data-tags={JSON.stringify(tags)}
+        data-search={[frontmatter.title, frontmatter.description, ...tags].filter(Boolean).join(" ")}>
+        {parent && <a class="post-type" href={href(parent)}>{titleFor(parent)}</a>}
+        <h2><a href={href(path)}>{frontmatter.title}</a></h2>
+        {date && <time class="post-date" datetime={date}>{date}</time>}
+        {frontmatter.description && <p>{frontmatter.description}</p>}
+        {tags.length > 0 && <ul class="post-tags" aria-label="Post tags">
+          {tags.map((tag) => <li><a class="meta-tag" href={href("blog") + "?tag=" + encodeURIComponent(tag)}>#{tag}</a></li>)}
+        </ul>}
+      </li>
+    )
+  })}
+</ul>
+<p class="empty-state" data-empty hidden={posts.length > 0}>{posts.length ? "No matching posts." : "No posts yet."}</p>
 
 <script>
   class PostFilter extends HTMLElement {
     connectedCallback() {
       const controls = this.querySelector<HTMLElement>("[data-controls]")!
       const input = controls.querySelector("input")!
-      const topicSwitch = this.querySelector("details")!
-      document.addEventListener("click", (event) => {
-        if (!event.composedPath().includes(topicSwitch)) topicSwitch.open = false
-      })
-      topicSwitch.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && topicSwitch.open) {
-          topicSwitch.open = false
-          topicSwitch.querySelector("summary")?.focus()
-        }
-      })
-      const buttons = [...controls.querySelectorAll<HTMLButtonElement>("[data-tag]")]
+      const filters = this.querySelector<HTMLElement>("[data-tag-filters]")
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>("[data-tag]")]
       const count = this.querySelector<HTMLElement>("[data-count]")!
       const empty = this.querySelector<HTMLElement>("[data-empty]")!
       const entries = Array.from(this.querySelectorAll<HTMLElement>("[data-post]"), (element) => ({
@@ -80,7 +58,7 @@ const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? 
           entry.element.hidden = !visible
           if (visible) matches++
         }
-        count.textContent = `${matches} ${matches === 1 ? "post" : "posts"}`
+        count.textContent = matches + (matches === 1 ? " post" : " posts")
         empty.hidden = matches > 0
       }
 
@@ -91,9 +69,10 @@ const tags = [...new Set(posts.flatMap(({ frontmatter }) => frontmatter.tags ?? 
       }
       for (const button of buttons) button.addEventListener("click", () => select(button.dataset.tag!))
       input.addEventListener("input", update)
-      const initialTag = new URLSearchParams(window.location.search).get("tag")
-      select(buttons.some((button) => button.dataset.tag === initialTag) ? initialTag! : "")
+      const initialTag = new URLSearchParams(window.location.search).get("tag") ?? ""
+      select(buttons.some((button) => button.dataset.tag === initialTag) ? initialTag : "")
       controls.hidden = entries.length === 0
+      if (filters) filters.hidden = false
     }
   }
   customElements.define("post-filter", PostFilter)

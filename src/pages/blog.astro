@@ -1,8 +1,8 @@
 ---
 import Site from "../layouts/Site.astro"
 import PostList from "../components/PostList.astro"
-import { posts } from "../articles.mjs"
+import { posts, tagsFor } from "../articles.mjs"
 ---
-<Site title="All Posts" feed>
+<Site title="All Posts" feed collection={null} tags={tagsFor(posts)}>
   <PostList posts={posts} title="All Posts" />
 </Site>

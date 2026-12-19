@@ -1,0 +1,24 @@
+---
+import { href, titleFor } from "../articles.mjs"
+
+const { branch, current } = Astro.props
+const folders = [...branch.folders.values()].sort((a, b) => titleFor(a.path).localeCompare(titleFor(b.path)))
+---
+{folders.map(folder => {
+  const url = href(folder.path)
+  return (
+    <li>
+      <details open={current.startsWith(url)}>
+        <summary>{titleFor(folder.path)}</summary>
+        <ul class="section-links topic-children">
+          <li><a href={url} class="topic-overview" aria-current={current === url ? "page" : undefined}>View topic</a></li>
+          <Astro.self branch={folder} current={current} />
+        </ul>
+      </details>
+    </li>
+  )
+})}
+{branch.posts.map(({ path, frontmatter }) => {
+  const url = href(path)
+  return <li><a href={url} title={frontmatter.title} aria-current={current === url ? "page" : undefined}>{frontmatter.title}</a></li>
+})}
