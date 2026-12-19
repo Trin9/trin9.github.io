@@ -1,13 +1,10 @@
 ---
 title: Kubernetes 监控体系与 Prometheus Operator 工作原理
-date: 2026-12-14
+date: 2026-06-08
 description: 从两个 vLLM 副本的指标出发，追踪 ServiceMonitor 如何变成采集任务，Prometheus 如何发现实例并计算服务级指标。
 tags:
   - kubernetes
   - prometheus
-  - prometheus-operator
-  - monitoring
-  - promql
 sourceId: 9af57744f318ebcee8ab7fc1cab8d7e25de2433593fc1065d41d99b4f6929da0
 ---
 
