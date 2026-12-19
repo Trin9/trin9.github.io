@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="284" viewBox="0 0 880 284" role="img" aria-labelledby="title desc">
+  <title id="title">7 个 rank 的 Tree All-Reduce</title>
+  <desc id="desc">归约阶段，r3 和 r4 把 4 和 5 发给 r1，与 r1 自己的 2 相加得到 11。r5 和 r6 把 6 和 7 发给 r2，与 r2 自己的 3 相加得到 16。r0 收到 11 和 16，加上自己的 1 得到 28。广播阶段，各分支沿原路径逐层向下转发 28。</desc>
+  <defs>
+    <marker id="arrow-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#3567aa"/>
+    </marker>
+    <marker id="arrow-down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#24725c"/>
+    </marker>
+    <rect id="root" x="129" y="59" width="182" height="40" rx="8"/>
+    <rect id="branch" x="72" y="139" width="116" height="38" rx="7"/>
+    <rect id="leaf" x="37" y="215" width="78" height="38" rx="7"/>
+  </defs>
+  <rect width="880" height="284" fill="#fff"/>
+  <g font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" text-anchor="middle" font-size="15">
+    <g>
+      <rect x="14" y="12" width="412" height="260" rx="12" fill="#f4f8fe" stroke="#d6e0ed"/>
+      <text x="220" y="40" fill="#244f81" font-weight="700" font-size="19">向上归约</text>
+      <g fill="none" stroke="#3567aa" stroke-width="2" marker-end="url(#arrow-up)">
+        <path d="M144 136 L193 102"/>
+        <path d="M296 136 L247 102"/>
+        <path d="M81 212 L107 180"/>
+        <path d="M174 212 L151 180"/>
+        <path d="M265 212 L289 180"/>
+        <path d="M359 212 L333 180"/>
+      </g>
+      <g fill="#fff" stroke="#8aa8cb">
+        <use href="#branch"/>
+        <use href="#branch" x="180"/>
+        <use href="#leaf"/>
+        <use href="#leaf" x="104"/>
+        <use href="#leaf" x="184"/>
+        <use href="#leaf" x="288"/>
+      </g>
+      <use href="#root" fill="#e0edff" stroke="#7198c5"/>
+      <g fill="#203b5b">
+        <text x="220" y="84" font-weight="700">r0 · 1+11+16 = 28</text>
+        <text x="130" y="163">r1 · 2+4+5 = 11</text>
+        <text x="310" y="163">r2 · 3+6+7 = 16</text>
+        <text x="76" y="239">r3 · 4</text>
+        <text x="180" y="239">r4 · 5</text>
+        <text x="260" y="239">r5 · 6</text>
+        <text x="364" y="239">r6 · 7</text>
+      </g>
+    </g>
+    <g transform="translate(440 0)">
+      <rect x="14" y="12" width="412" height="260" rx="12" fill="#f2faf7" stroke="#cfe4db"/>
+      <text x="220" y="40" fill="#1a634f" font-weight="700" font-size="19">向下广播</text>
+      <g fill="none" stroke="#24725c" stroke-width="2" marker-end="url(#arrow-down)">
+        <path d="M193 102 L144 136"/>
+        <path d="M247 102 L296 136"/>
+        <path d="M107 180 L81 212"/>
+        <path d="M151 180 L174 212"/>
+        <path d="M289 180 L265 212"/>
+        <path d="M333 180 L359 212"/>
+      </g>
+      <g fill="#fff" stroke="#8fbba9">
+        <use href="#branch"/>
+        <use href="#branch" x="180"/>
+        <use href="#leaf"/>
+        <use href="#leaf" x="104"/>
+        <use href="#leaf" x="184"/>
+        <use href="#leaf" x="288"/>
+      </g>
+      <use href="#root" fill="#def3e9" stroke="#77a993"/>
+      <g fill="#21483d">
+        <text x="220" y="84" font-weight="700">r0 · 28</text>
+        <text x="130" y="163">r1 · 28</text>
+        <text x="310" y="163">r2 · 28</text>
+        <text x="76" y="239">r3 · 28</text>
+        <text x="180" y="239">r4 · 28</text>
+        <text x="260" y="239">r5 · 28</text>
+        <text x="364" y="239">r6 · 28</text>
+      </g>
+    </g>
+  </g>
+</svg>

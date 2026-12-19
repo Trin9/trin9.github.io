@@ -3,23 +3,19 @@ title: 集合通信（Collective Communication）核心要点：原语、代价�
 date: 2026-12-11
 description: 梳理集合通信原语、通信代价与带宽口径，并用 NCCL 实测对照 Ring、Tree 和链路表现。
 tags:
-  - Collective Communication
   - NCCL
   - All-Reduce
-sourceId: 4bce8d4aa304cf6ee5dba63e8392b980a963e236ac419dc182d5521c2f0d93f3
+sourceId: 81f2ad82434bf14944b6ad3c3bf378b49bfae104dcecb53cef787bd9091c8353
 ---
 
 这篇笔记回答分布式训练里绕不开的几个问题：多张卡之间“一起做”的通信操作有哪几种，各自怎样搬数据；搬一次要多久，实测数据怎么读；为什么 All-Reduce 最常用的算法是 Ring，什么时候该换 Tree；最后怎样用 nccl-tests 和 NCCL（NVIDIA 的 GPU 集合通信库）的日志验证自己的环境。
 
-和其他几篇笔记的分工：硬件与通信库怎样分层、IB（InfiniBand）/ RoCE（RDMA over Converged Ethernet）/ RDMA（远程直接内存访问）见 [AI 集群通信全景](../ai-cluster-communication/)；DDP（分布式数据并行）怎样在训练里用这些原语见 [PyTorch 分布式数据并行核心原理与通信架构](../../pytorch/pytorch-ddp/)。
-
-> **版本与证据说明：** 文中 NCCL 行为以 NCCL 2.19.3（CUDA 12.3，PyTorch 2.2.0a0）为准，日志和数字来自本项目训练机（每台 4×V100-SXM2，NVLink 全连接），标 **[实测]**；用公式从实测数据算出来的标 **[推算]**；没有在本项目环境里验证、只引自文档或论文的标 **[文档]**。busbw 的系数引自 nccl-tests 的 [PERFORMANCE.md](https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md)。注意：本项目的测量用了两套工具——单机实验同时用了 nccl-tests 和自写的 torch.distributed 脚本，跨机实验用的是自写脚本（busbw 口径与 nccl-tests 相同）；**两个工具的数字不能混用**（如单机 4 卡：torch 脚本在 1 GiB 处 121.0 GB/s，nccl-tests 在 512 MiB 处 130.0 GB/s，消息大小不同，不是同一点的对比）。本文的曲线与表格都来自自写脚本。
 
 ---
 
 ## 全景：集合通信用在训练和推理的哪些地方
 
-先看它用在哪，再看每个原语怎么搬数据。下表按并行方式列出每一步要做的集合通信（Ψ 表示模型参数个数）：
+下表按并行方式列出每一步要做的集合通信（Ψ 表示模型参数个数）：
 
 | 并行方式 | 用到的集合通信 | 每卡收发的通信量（Ψ = 参数个数） | 能不能和计算重叠 |
 | :--- | :--- | :--- | :--- |
@@ -35,26 +31,26 @@ sourceId: 4bce8d4aa304cf6ee5dba63e8392b980a963e236ac419dc182d5521c2f0d93f3
 
 > 来源：ZeRO 的 2Ψ / 3Ψ 来自 [ZeRO 论文](https://arxiv.org/abs/1910.02054) §7；TP 的“前向 2 次、反向 2 次”来自 [Megatron-LM 论文](https://arxiv.org/abs/1909.08053)；SP 的拆分来自 [Korthikanti 等 2022](https://arxiv.org/abs/2205.05198)。**[文档]**
 
-读这张表有两个结论：
+这张表主要有两个结论：
 
 - **越靠近关键路径的通信，越要放在带宽高的链路上。** TP 每层都要同步，所以几乎总是放在一台机器的 NVLink 里；DDP 的梯度 AllReduce 能和反向重叠，所以能容忍跨机。
 - **同一份梯度，通信量由“怎么切”决定，不由“用哪个库”决定。** ZeRO-3 比 DDP 多 50% 的通信，是它省显存的代价，换成别的通信库也一样。
 
-各章回答的问题：
+各章的主要内容：
 
-| 章节 | 回答的问题 |
-| :--- | :--- |
-| 一、八个原语 | 每个操作把数据怎么搬，谁发谁收，哪些可以互相拆解 |
-| 二、代价模型 | 搬一次要多久；busbw 怎么读；实测曲线长什么样 |
-| 三、Ring All-Reduce | 为什么说它“带宽最优”，逐步怎么走，代价是什么 |
-| 四、Tree 与 NCCL 的算法选择 | Ring 的短板在哪，NCCL 怎样选算法和协议 |
-| 五、实战：nccl-tests 与日志 | 怎样验证自己的环境，日志里哪些行值得看 |
+| 章节                  | 主要的内容                     |
+| :------------------ | :------------------------ |
+| 一、八个原语              | 每个操作把数据怎么搬，谁发谁收，哪些可以互相拆解  |
+| 二、代价模型              | 搬一次要多久；busbw 怎么读；实测曲线长什么样 |
+| 三、Ring All-Reduce   | 为什么说它“带宽最优”，逐步怎么走，代价是什么   |
+| 四、Tree 与 NCCL 的算法选择 | Ring 的短板在哪，NCCL 怎样选算法和协议  |
+| 五、实战：nccl-tests 与日志 | 怎样验证自己的环境，日志里哪些行值得看       |
 
 ---
 
 ## 一、八个原语
 
-> **本章要点：** 集合通信是“一组进程（rank）同时调用同一个操作”。八个原语按“谁发、谁收、要不要求和”分类；其中 AllReduce = ReduceScatter + AllGather，后面所有算法的讨论都围绕这个等式展开。
+> **本章要点：** 集合通信是“一组进程（rank）同时调用同一个操作”。八个原语按谁发、谁收、是否归约来区分。Ring All-Reduce 可拆成 ReduceScatter 和 AllGather，Tree All-Reduce 可拆成 Reduce 和 Broadcast。
 
 ### 1. 几个基本概念
 
@@ -106,7 +102,7 @@ sourceId: 4bce8d4aa304cf6ee5dba63e8392b980a963e236ac419dc182d5521c2f0d93f3
 | reduce_scatter | ✘ | ✘ | ✓ |
 | all_to_all | ✘ | ✘ | ✓ |
 
-上表是 PyTorch 2.2 文档的原样转录，实际情况比表细一点：我们在 torch 2.2.2（本机 CPU、Gloo、2 个进程）上试过，`all_to_all_single`、`reduce_scatter_tensor`、`all_gather_into_tensor` 可以运行，列表形式的 `all_to_all` 和 `reduce_scatter` 会报错，`ReduceOp.AVG` 也不支持。**[实测，非项目环境]** 所以某个原语能不能用，要以所用版本上的实际行为为准。
+上表是 PyTorch 2.2 文档的原样转录，实际情况比表细一点：在 torch 2.2.2（本机 CPU、Gloo、2 个进程）上测试时，`all_to_all_single`、`reduce_scatter_tensor`、`all_gather_into_tensor` 可以运行，列表形式的 `all_to_all` 和 `reduce_scatter` 会报错，`ReduceOp.AVG` 也不支持。所以某个原语能不能用，要以所用版本上的实际行为为准。
 
 两个直接的后果：一是 Gloo 的 GPU 张量支持很受限（按文档只有 broadcast 和 all_reduce），GPU 训练基本只用 NCCL；二是 NCCL 只能在 GPU 上用，CPU 训练通常用 Gloo（MPI 也是 CPU 后端，但要另外安装和配置）。
 
@@ -150,13 +146,15 @@ nccl-tests 报告两个带宽：
 >
 > 注意这个“busbw 等于链路速率”的解读，是按 Ring 算法推出来的。换成 Tree，每条链路上传的数据量不同（双二叉树里，一条跨机链路大约只传 $S$ 左右），busbw 就不能再直接当链路速率读，只能当作“和别的配置比较的统一口径”。**[推断]**
 
-### 3. 项目实测：机内 4 卡与跨机 4+4
+### 3. 实测：机内 4 卡与跨机 4+4
 
-图 2 是本项目在两台 4×V100 机器上测的 `all_reduce`（自写的 torch.distributed 微基准，busbw 口径同 nccl-tests，每点 3 次中位数）。机内用训练机 A 的 4 张卡，走 NVLink；跨机用训练机 A、B 各 4 张卡，两台机器之间只有 TCP。
+图 2 是在两台 4×V100 机器上测的 `all_reduce`（自写的 torch.distributed 微基准，busbw 口径同 nccl-tests，每点 3 次中位数）。机内用机器 A 的 4 张卡，走 NVLink；跨机用机器 A、B 各 4 张卡，两台机器之间只有 TCP。
+
+**SLoad** 是项目里用于压测的 GPT 合成训练负载，约有 1.24 亿个参数。按每个参数一个 FP32 梯度（4 字节）计算，每张卡的全量梯度约为 495 MB。图 2 的微基准用一块同样大小的张量做 All-Reduce，单独测这次通信的耗时。
 
 <figure><img src="../../media/communication/collective-communication/9892a09d3bcec13b0ac3.svg" alt="NCCL all-reduce 实测：机内 4 卡与跨机 4+4，时间与 busbw 随消息大小的变化" loading="lazy"><figcaption>NCCL all-reduce 实测：机内 4 卡与跨机 4+4，时间与 busbw 随消息大小的变化</figcaption></figure>
 
-*图 2　左：完成一次 all-reduce 的时间；右：busbw。横轴是每个 rank 的消息大小，纵轴都是对数坐标。浅蓝色带是 TFT 自己的两个梯度桶（1.05 MB、2.75 MB），虚线是 M124 合成负载的整块梯度（495 MB）。数据来自上述微基准。*
+*图 2　左图是完成一次 all-reduce 的时间，右图是 busbw。横轴是每个 rank 的消息大小，两轴均为对数坐标。浅蓝色带标出 TFT 的两个梯度桶（1.05 MB、2.75 MB），虚线标出与 SLoad 全量梯度等大的消息（495 MB）。*
 
 几个关键数据点（时间与 busbw 都取自图 2 的数据）**[实测]**：
 
@@ -167,7 +165,7 @@ nccl-tests 报告两个带宽：
 | 1.05 MB | 64 µs / 24.5 GB/s | 1.65 ms / 1.11 GB/s | TFT 的第 1 个梯度桶 |
 | 2.75 MB | 97 µs / 42.5 GB/s | 4.25 ms / 1.13 GB/s | TFT 的第 2 个梯度桶 |
 | 64 MiB | 0.90 ms / 111.5 GB/s | 60.5 ms / 1.94 GB/s | 接近平台 |
-| 495 MB（M124 整块梯度） | 6.12 ms / 121.4 GB/s | 437 ms / 1.98 GB/s | 跨机的时间约是机内的 71 倍，busbw 差约 60 倍 |
+| 495 MB（SLoad 全量梯度大小） | 6.12 ms / 121.4 GB/s | 437 ms / 1.98 GB/s | 跨机的时间约是机内的 71 倍，busbw 差约 60 倍 |
 | 1 GiB | 13.1 ms / 122.7 GB/s | 948 ms / 1.98 GB/s | 平台 |
 
 > **一个 busbw 的算例（[推算]）：** 机内 4 卡、495,006,720 B、6,117.4 µs。algbw $= 495{,}006{,}720 / 6{,}117.4\,\mu\text{s} = 80.9$ GB/s；busbw $= 80.9 \times 2 \times 3 / 4 = 121.4$ GB/s，与表中一致。跨机 8 个 rank：436,984.8 µs，algbw $= 1.133$ GB/s，busbw $= 1.133 \times 2 \times 7 / 8 = 1.98$ GB/s。
@@ -263,44 +261,40 @@ $$\text{DataSent}_{\text{per GPU}} = 2(N-1)\cdot\frac{K}{N} = 2\cdot\frac{N-1}{N
 
 3. **带宽最优：** $N$ 从 8 增大到 64、1024 时，系数 $(N-1)/N$ 趋近 1，**单卡通信量收敛于 $2K$**，不随卡数恶化。“带宽最优”的意思是发送总量已经达到下界，不可能再少（证明见 Patarasuk & Yuan 2009；Ring 的通俗讲解见 [Gibiansky 的博客](https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/)）。**[文档]**
 4. **全双工：** 每一步里每张卡都在**同时**向下游发送、从上游接收，把链路的双向带宽都用上了。
-5. **最慢的一跳决定速度。** Ring 的每一步要等环上最慢的那条链路传完，所以 NCCL 会尽量把环排成每一跳都走最快的链路：机内走 NVLink，跨机时先在机内串成链，再经网卡连到下一台机器。环里只要有一跳是 TCP，整个环就被 TCP 限速。本项目跨机 busbw 默认只有 1.98 GB/s，与 Python socket 测得的单条连接（约 1.1 GB/s）、多条连接（约 2.3 GB/s）是同一个量级；但调 socket 参数后能到 3.16 GB/s，所以 1.98 并不是网络的上限。**[推断]**
+5. **最慢的一跳决定速度。** Ring 的每一步要等环上最慢的那条链路传完，所以 NCCL 会尽量把环排成每一跳都走最快的链路：机内走 NVLink，跨机时先在机内串成链，再经网卡连到下一台机器。环里只要有一跳是 TCP，整个环就被 TCP 限速。
 
-代价是延迟项：步数 $2(N-1)$ 随卡数线性增长。小消息或卡数很多时这一项成了主要矛盾，见下一章。
+代价是延迟项：步数 $2(N-1)$ 随卡数线性增长。小消息或卡数很多时这一项成了主要矛盾。
 
-### 6. 本项目里看到的 Ring
-
-在机内 4 卡的 `NCCL_DEBUG=INFO` 日志里能直接看到这个环（IP 已隐去；这些行属于 GRAPH 子系统，本项目的日志同时设了 `NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET,ENV`）**[实测]**：
-
-```text
-NCCL INFO Ring 00 : 2 -> 3 -> 0           # rank 3 打印：上游是 2，下游是 0
-NCCL INFO Channel 00/12 :    0   1   2   3
-NCCL INFO Channel 00/0 : 3[3] -> 0[0] via P2P/CUMEM
-NCCL INFO Pattern 4, crossNic 0, nChannels 6, bw 20.000000/20.000000, type NVL/PIX, sameChannels 0
-```
-
-`Pattern … nChannels 6` 是拓扑搜索的结果：找到 6 条不同的环，每条按内置的常数 20 GB/s 估计（`bw 20`，不是测量值）。NCCL 再把它们复制一份，所以实际有 12 个并行的集合通信通道（`Channel 00/12`，通道 06–11 重复 00–05 的路径）；数据被切开分给这些通道，合起来才跑满 NVLink 的带宽。用 `nsys` 或 profiler 看 kernel 名，TFT 的 3.8 MB 梯度桶用的是 `AllReduce_Sum_f32_RING_LL`，即 Ring 算法 + LL 协议。**[实测]**
 
 ---
 
 ## 四、Tree 与 NCCL 的算法选择
 
-> **本章要点：** Ring 的延迟随卡数线性增长；Tree（NCCL 2.4 起的 double binary tree）延迟对数增长，同时保持全带宽。NCCL 会按“消息大小 × 拓扑”自动选算法和协议，一般不用手动干预，调试时可以用环境变量强制，对比验证。
+> **本章要点：** Ring 的启动延迟随卡数线性增长，平衡树的启动延迟随卡数对数增长。NCCL 的双二叉树用两棵互补的树分摊收发负担。NCCL 会根据消息大小和拓扑自动选算法和协议，调试时可以用环境变量强制选择以做对比。
 
 ### 1. Ring 的短板与 Tree
 
-Ring 的延迟项是 $2(N-1)\alpha$，卡数到数百、数千，或者消息很小时，一圈圈接力的启动延迟成了主要瓶颈。**Tree** 把这一项降到 $O(\log N)$：数据沿树向上归约到根，再沿树向下广播。
+Ring 的延迟项是 $2(N-1)\alpha$。卡数很多或消息很小时，这些逐轮接力的启动开销可能成为瓶颈。**Tree All-Reduce** 把 rank 排成一棵树，先把各 rank 的数据归约到根，再把总结果广播回每个 rank。
 
-单棵二叉树有个问题：负载不均。叶子节点在归约阶段只发不收、在广播阶段只收不发，链路的另一个方向闲着，带宽用不满。NCCL 2.4 引入的 **double binary tree** 的做法是：构造两棵树，让一棵树的叶子节点在另一棵树里充当内部节点（没有 rank 同时是两棵树的内部节点），每个 rank 的收发负担就均衡了；数据分成两半，各走一棵树。NVIDIA 的测试里，这样既保持了全带宽，又在 Summit 上 24k 张 GPU 时把延迟最多降到原来的 1/180。NCCL 也会在 Ring 的带宽更好时回退到 Ring。（来源：NVIDIA 技术博客 [Massively Scale Your Deep Learning Training with NCCL 2.4](https://developer.nvidia.com/blog/massively-scale-deep-learning-training-nccl-2-4/)。**[文档]**）
+<figure><img src="../../media/communication/collective-communication/703c548bdc3e4906714d.svg" alt="7 个 rank 的 Tree All-Reduce 求和示例。左图向上归约到 rank 0，右图向下广播 28。" loading="lazy"><figcaption>7 个 rank 的 Tree All-Reduce 求和示例。左图向上归约到 rank 0，右图向下广播 28。</figcaption></figure>
+
+*图 4　每个 rank 起初持有一个数，r0 到 r6 分别持有 1 到 7。两侧子树并行求出部分和 11 和 16，根节点 r0 再加上自己的 1 得到 28。随后各分支逐层转发 28，最终每张卡都拿到总和。对张量求和时，每个位置都按同样的方式累加。*
+
+同一层里互不依赖的分支可以并行，关键路径由树高 $h$ 决定。图里的树高为 2，归约和广播各走两层。推广到 $N$ 个 rank 的平衡二叉树，$h=O(\log N)$，所以每层按一次启动开销计，延迟项约为 $2h\alpha$。
+
+单棵二叉树的收发负担集中在内部节点。以归约为例，叶子只向父节点发一份数据，有两个孩子的节点要先接收两份，再把合并后的结果向上发。广播时方向反过来，有两个孩子的节点要发两份，叶子只收一份。
+
+NCCL 2.4 引入的 **双二叉树（double binary tree）** 让每个 rank 把自己的数据分成两半，每一半独立走一棵树完成 All-Reduce。两棵树的角色互补，同一个 rank 至多在一棵树中担任内部节点，因此较重的转发工作可以分摊到不同 rank。NVIDIA 在 Summit 的 24,576 张 GPU 上测到，相对 Ring 的延迟最多降到原来的 1/180。Ring 的带宽更好时，NCCL 也会选 Ring。**[文档]** [NVIDIA NCCL 2.4 技术博客](https://developer.nvidia.com/blog/massively-scale-deep-learning-training-nccl-2-4/)
 
 | | Ring | Tree（double binary tree） |
 | :--- | :--- | :--- |
 | 延迟项 | $O(N)$：$2(N-1)\alpha$ | $O(\log N)$ |
-| 带宽项 | 带宽最优 | 全带宽（每个 rank 的收发均衡） |
+| 带宽项 | 带宽最优 | 两棵树分摊内部节点的收发负担，有效带宽取决于拓扑 |
 | 适合 | 卡数不多、消息大 | 卡数多、消息小或中等；跨机时的大消息也可能更优（见下） |
 
 ### 2. 协议：LL、LL128、Simple
 
-除了“走哪个拓扑”（算法），NCCL 还要选“怎么传”（协议）。三种协议在延迟和带宽之间取舍 **[文档：NCCL 源码注释与 [Hu 等 2025，Demystifying NCCL（arXiv 2507.04786）](https://arxiv.org/abs/2507.04786)；本项目未单独验证，只在日志里看到 RING_LL]**：
+除了“走哪个拓扑”（算法），NCCL 还要选“怎么传”（协议）。三种协议在延迟和带宽之间取舍 **[文档：NCCL 源码注释与 [Hu 等 2025，Demystifying NCCL（arXiv 2507.04786）](https://arxiv.org/abs/2507.04786)]**：
 
 | 协议 | 做法 | 有效带宽 | 延迟 | 适合 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -312,7 +306,7 @@ NCCL 内部有一套调优模型，按（原语、消息大小、卡数、拓扑
 
 ### 3. 手动干预：`NCCL_ALGO`、`NCCL_PROTO`
 
-用 `NCCL_ALGO=Ring`、`NCCL_ALGO=Tree`、`NCCL_PROTO=Simple` 之类的环境变量可以**强制**选择。生产里一般不设，只在对比实验里用。本项目在跨机 4+4 上做过一次对比（495 MB，socket 参数固定为 1 线程 × 8 连接，3 次）**[实测]**：
+用 `NCCL_ALGO=Ring`、`NCCL_ALGO=Tree`、`NCCL_PROTO=Simple` 之类的环境变量可以**强制**选择。生产里一般不设，只在对比实验里用。在真实的机器（GPU，4+4）上做过一次对比（495 MB，socket 参数固定为 1 线程 × 8 连接，3 次）**[实测]**：
 
 | 设置 | busbw（GB/s） |
 | :--- | :--- |
@@ -320,7 +314,7 @@ NCCL 内部有一套调优模型，按（原语、消息大小、卡数、拓扑
 | 强制 Tree | 2.56–3.18（中位约 2.9），比 Ring 高约 62% |
 | 不强制（自动选择） | 3.05（同一组 socket 参数） |
 
-强制 Tree 与自动选择相当、强制 Ring 明显更差，所以 NCCL 在跨机大消息上默认大概已经选了 Tree。**[推断：没有看 NCCL 的算法选择日志，依据只是这三组数的关系]** 另外要注意，Tree 下 busbw 不能直接当链路速率读（见第二章 §2 的说明）：所以“Tree 比 Ring 高 62%”说的是同一口径下的比较，不等于链路真的多跑了 62%。 这也是个提醒：**不要想当然地认为 Ring 永远最好**，在带宽低、单条连接吃不满的跨机 TCP 环境里，Tree 可能更好。
+强制 Tree 与自动选择相当、强制 Ring 明显更差，所以 NCCL 在跨机大消息上默认大概已经选了 Tree。Tree 下 busbw 不能直接当链路速率读（见第二章 §2 的说明）：所以“Tree 比 Ring 高 62%”说的是同一口径下的比较，不等于链路真的多跑了 62%。 这也是个提醒：**不要想当然地认为 Ring 永远最好**，在带宽低、单条连接吃不满的跨机 TCP 环境里，Tree 可能更好。
 
 ---
 
@@ -337,14 +331,14 @@ all_reduce_perf -b 8 -e 1G -f 4 -g 4 -w 20 -n 100 -c 1
 
 输出里每行对应一个消息大小，主要几列：`size`（字节）、`time`（µs）、`algbw`、`busbw`，以及 `#wrong`（结果校验，应为 0）；每个大小会给出 out-of-place 和 in-place 两组数。读法：
 
-- **先看 busbw 的平台值**，和硬件峰值比（本项目机内：自写 torch 脚本在训练机 A 上读到 121–123 GB/s，对 150 GB/s 的峰值约 81%；nccl-tests 在训练机 B 上 512 MiB 处读到 130 GB/s，约 87%。两个工具的数字不能混用）。差得多就要查传输、拓扑和 NCCL 版本。
+- **先看 busbw 的平台值**，和硬件峰值比（机内：自写 torch 脚本在机器 A 上读到 121–123 GB/s，对 150 GB/s 的峰值约 81%；nccl-tests 在机器 B 上 512 MiB 处读到 130 GB/s，约 87%。两个工具的数字不能混用）。差得多就要查传输、拓扑和 NCCL 版本。
 - **小消息看 `time`，不要看 busbw。** 小消息的 busbw 本来就趋近于 0（见图 2 左端），它反映的是延迟，不是带宽。
 - **热身要够**（`-w`）：第一次调用要建连、分配缓冲，会让前几次偏慢。
-- **不要在别人的任务运行时测。** 本项目的一次 TCP 延迟测量，是在训练机 A 上另一个自己的训练任务（负载约 20）运行时做的，任务结束后重测，结果没有明显差别；但这个干扰本身是需要先排除的。
+- **排除干扰。** 不要在别人的任务运行时测。
 
 ### 2. 日志里哪些行值得看
 
-`NCCL_DEBUG=INFO` 的输出很长，下面是真正有用的几类，全部取自本项目的真实日志（IP 已隐去）**[实测]**。其中 `Pattern`、`Ring`、`GPU Direct RDMA` 这几类行属于 GRAPH、NET 子系统，只开 `NCCL_DEBUG=INFO` 时默认不一定会打印（以所用版本的文档为准）；本项目的日志同时设了 `NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET,ENV`，跨机一列的 Pattern 与 Ring 行来自跨机测试日志：
+`NCCL_DEBUG=INFO` 的输出很长，下面是真正有用的几类，其中 `Pattern`、`Ring`、`GPU Direct RDMA` 这几类行属于 GRAPH、NET 子系统，只开 `NCCL_DEBUG=INFO` 时默认不一定会打印（以所用版本的文档为准）：
 
 | 想确认什么 | 看哪一行 | 机内 4 卡（NVLink） | 跨机（只有 TCP） |
 | :--- | :--- | :--- | :--- |
@@ -360,11 +354,11 @@ all_reduce_perf -b 8 -e 1G -f 4 -g 4 -w 20 -n 100 -c 1
 
 - 看到 `via P2P/CUMEM`（或 `P2P/IPC`）说明 GPU 之间直连；看到 `via SHM` 说明退回了主机共享内存，通常慢很多；看到 `via NET/IB` 是 InfiniBand / RoCE，`via NET/Socket` 是 TCP。
 - 日志里 `NET/IB : No device found` 不是错误，只是说明没有 IB 网卡，随后回退到 Socket。
-- **别依赖 `Via NVLink`、`Via P2P/PCIe` 这类关键词。** 本项目 NCCL 2.19.3 的日志里没有这种写法，实际看到的是 `via P2P/CUMEM`；NVLink 与 PCIe 的区别要从 `Pattern … type NVL/PIX` 的 `type` 字段，或者 `nvidia-smi topo -m` 的矩阵里看。
+- **别依赖 `Via NVLink`、`Via P2P/PCIe` 这类关键词。** 一些NCCL版本（实测用的2.19.3） 的日志里没有这种写法，实际看到的是 `via P2P/CUMEM`；NVLink 与 PCIe 的区别要从 `Pattern … type NVL/PIX` 的 `type` 字段，或者 `nvidia-smi topo -m` 的矩阵里看。
 
 ### 3. 用 `nvidia-smi topo -m` 看拓扑
 
-本项目两台机器的结果是：4 张 GPU 两两之间都是 `NV2`（2 条 NVLink 绑在一起），GPU 0、1 属 NUMA 0，GPU 2、3 属 NUMA 1。矩阵里常见的几种连接：
+常见的几种连接：
 
 | 标记 | 含义 |
 | :--- | :--- |
@@ -375,7 +369,6 @@ all_reduce_perf -b 8 -e 1G -f 4 -g 4 -w 20 -n 100 -c 1
 | `NODE` | 经过同一个 NUMA 节点内的多个 host bridge |
 | `SYS` | 还要经过 NUMA 节点之间的 SMP 互联（如 QPI / UPI），最慢 |
 
-> 数据来源说明：这篇笔记里的 NCCL 数字和日志，都来自项目之前保留的原始结果和日志（其中数字来自自写的 torch 微基准，nccl-tests 的命令与读法见本章 §1）。写笔记时没有重新跑 GPU 测试：训练机上有别人的任务在跑，不应该去抢卡。
 
 ---
 
@@ -407,7 +400,7 @@ all_reduce_perf -b 8 -e 1G -f 4 -g 4 -w 20 -n 100 -c 1
 | PCIe | Peripheral Component Interconnect Express，通用外设总线 |
 | NUMA | Non-Uniform Memory Access，非一致内存访问；多路 CPU 服务器里每颗 CPU 带自己的内存 |
 | SHM | Shared Memory，共享内存；NCCL 在 P2P 不可用时的一种传输 |
-| RDMA / IB / RoCE | 远程直接内存访问 / InfiniBand / RDMA over Converged Ethernet，见 [AI 集群通信全景](../ai-cluster-communication/) |
+| RDMA / IB / RoCE | 远程直接内存访问 / InfiniBand / RDMA over Converged Ethernet，见 <a href="https://trin9.github.io/communication/ai-cluster-communication/">AI 集群通信全景</a> |
 | HCA / GPUDirect RDMA | Host Channel Adapter（IB 网卡）/ 网卡通过 PCIe 直接读写 GPU 显存的技术 |
 | busId、cudaDev、nvmlDev | NCCL 日志里的 PCIe 总线号、CUDA 设备号、NVML 设备号 |
 
