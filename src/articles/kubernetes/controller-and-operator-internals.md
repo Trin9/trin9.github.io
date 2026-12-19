@@ -1,12 +1,11 @@
 ---
 title: Kubernetes 控制器机制与 Operator 实现原理
-date: 2026-12-13
+date: 2026-06-03
 description: 从 Deployment 补建 Pod 的过程理解控制循环、Informer 和工作队列，再用 InferenceService
   说明自定义控制器如何管理资源与回报状态。
 tags:
   - kubernetes
   - controller
-  - client-go
   - crd
   - operator
 sourceId: ca1250fd96c949ec02d553565352dbe49de0a3cb8988c14da65aa4667f1e16c5
@@ -26,7 +25,7 @@ sourceId: ca1250fd96c949ec02d553565352dbe49de0a3cb8988c14da65aa4667f1e16c5
 - **底层机制**：API 对象的变化如何经过 List/Watch、Informer 和 Workqueue，最终触发一次 Reconcile？
 - **工程实现**：如何通过 CRD 定义一个推理服务，再用 Operator 管理其 Deployment、Service 和生命周期？
 
-> 源码阅读以 Kubernetes v1.34.0 和 client-go v0.34.0 为基线。文中 `InferenceService` 使用教学 API 组 `serving.example.com`。新增图示用于解释原稿中的机制，省略了与主流程无关的实现细节。
+> 源码阅读以 Kubernetes v1.34.0 和 client-go v0.34.0 为基线。文中 `InferenceService` 使用教学 API 组 `serving.example.com`。
 
 ## 0. 全景：从声明一个 Deployment 到 Pod 运行
 
@@ -46,7 +45,7 @@ sourceId: ca1250fd96c949ec02d553565352dbe49de0a3cb8988c14da65aa4667f1e16c5
 | Scheduler | 为尚未绑定节点的 Pod 选择合适的节点 | Pod 与节点完成绑定 |
 | kubelet | 在所属节点启动并维护 Pod 中的容器 | 容器运行，Pod 状态逐步更新 |
 
-这里需要特别注意：这些组件并不是沿着一条同步的函数调用链依次工作。它们通过 API Server 读取和写入资源，各自运行独立的控制循环。`kubectl apply` 成功，只说明对象的声明已被 API Server 接受，并不代表 Pod 已经全部 Ready。
+这里需要特别注意：这些组件并不是沿着一条同步的函数调用链依次工作。它们通过 API Server 读取和写入资源，**各自运行独立的控制循环**。`kubectl apply` 成功，只说明对象的声明已被 API Server 接受，并不代表 Pod 已经全部 Ready。
 
 当一个受 Deployment 管理的 Pod 被删除时，Deployment 的模板和期望副本数都没有变化，原有的 ReplicaSet 也仍然存在。此时直接发现副本不足、创建替代 Pod 的是 **ReplicaSet Controller，而不是 Deployment Controller**。新 Pod 拥有独立的名称和 UID，需要重新参与调度，也可能被分配到另一台节点。
 
@@ -89,9 +88,11 @@ spec:
 
 假设用户删除了一个 Pod，同时将 Deployment 的副本数从 3 改为 2。如果新的期望已经同步到 ReplicaSet，那么剩下的两个活跃 Pod 正好满足要求，不需要补建。
 
-如果控制器把每个删除事件都直接解释为“创建一个新 Pod”，反而可能造成副本过多。因此，事件只能用来提示控制器某个对象需要重新检查，真正的决策必须基于当前观察到的状态与期望状态之间的差异。
+如果控制器把每个删除事件都直接解释为“创建一个新 Pod”，反而可能造成副本过多（因为期望状态可能已经发生变更）。
 
-一次读取、比较并执行必要修正的处理，称为 **Reconcile（协调）**。持续重复这一过程，就形成了控制循环（Control Loop）。
+因此，事件只能用来提示控制器某个对象需要重新检查，真正的决策必须基于**当前观察到的状态与期望状态之间的差异**。
+
+一次读取、比较并执行必要修正的处理，就称为 **Reconcile（协调/调谐）**。持续重复这一过程，就形成了控制循环（Control Loop）。
 
 <figure><img src="../../media/kubernetes/controller-and-operator-internals/14961ab7ded1dabefdc0.svg" alt="PlantUML 图 1" loading="lazy"><figcaption>PlantUML 图 1</figcaption></figure>
 
@@ -99,7 +100,7 @@ spec:
 
 这里所说的“当前状态”，实际上是控制器**最近观察到的状态**。Pod 删除与 ReplicaSet 缩容可能经由不同的监听连接传播，二者的到达顺序不一定一致。控制器可能先观察到 Pod 被删除，于是按旧的副本数补建；随后观察到新的期望值，再将数量调回 2。
 
-这种短暂的不一致并不意味着控制循环失效。当期望保持稳定、变化能够被观察到且必要的操作可以成功执行时，系统会在后续协调中逐步向期望状态收敛。
+这种短暂的不一致并不意味着控制循环失效。当期望保持稳定、变化能够被观察到且必要的操作可以成功执行时，系统会在后续协调中**逐步向期望状态收敛**。
 
 ### 3. 如何读懂 spec、status 与版本字段
 
@@ -112,6 +113,7 @@ spec:
 | `metadata.generation` | 期望配置的代数，由 API 按资源规则维护 | 当前对象是第几代配置？ |
 | `status.observedGeneration` | Deployment 控制器最近观察到的配置代数 | 当前 status 是否已反映这一代配置？ |
 | `metadata.resourceVersion` | API 提供的不透明对象版本 | 如何继续 Watch，或判断更新是否基于过期对象？ |
+| `metadata.deletionTimestamp` | API Server 为已进入删除流程的对象设置的预定删除时间 | 这个对象还能按正常状态继续维护吗？ |
 
 以 `kubectl get deployment web` 的 `READY 2/3` 为例，分母是 `spec.replicas`，分子是 `status.readyReplicas`。它描述的是就绪情况，不是 ReplicaSet 仍需创建多少个 Pod。
 
@@ -128,6 +130,41 @@ spec:
 
 由此可以区分三个概念：**对象已创建、Pod 已就绪、目标版本已完成发布**。这也是后文为自定义推理服务设计状态字段时需要遵循的原则。
 
+### 4. 旧 Pod 还在 Terminating，为什么新 Pod 已经创建了？
+
+回到开头的例子。如果在删除 Pod 后立即观察副本变化，有时会看到四行记录。下面以 A、B、C 表示原来的三个 Pod，D 表示刚刚补建的副本。
+
+```text
+NAME    READY   STATUS
+web-a   1/1     Running
+web-b   1/1     Terminating
+web-c   1/1     Running
+web-d   0/1     Pending
+```
+
+Deployment 只要求三个副本。要理解为什么列表里有四行，先看 B 从收到删除请求到最终消失的这段时间。
+
+假设 API Server 在 10:00:00（UTC）接受了删除请求，这次删除采用 30 秒的宽限期。此时仍然可以读到 B 的对象，下面是它的部分元数据。
+
+```yaml
+metadata:
+  name: web-b
+  deletionTimestamp: "2026-12-13T10:00:30Z"
+  deletionGracePeriodSeconds: 30
+```
+
+`metadata.deletionTimestamp` 表示 API Server 预计删除对象的时间。在这个例子里，时间戳指向 10:00:30，但**字段一旦有值，删除流程就已经开始了**。kubelet 此时就可以着手终止容器。若进程提前退出，Pod 对象可能提前消失。若还有清理工作未完成，对象也可能在这个时间之后继续存在。`kubectl` 显示的 `Terminating` 是对这一过程的提示，Pod 的 `status.phase` 此时仍可能是 `Running`。
+
+ReplicaSet Controller 统计活跃副本时，会排除已设置 `deletionTimestamp` 的 Pod。因此在 B 退出期间，原来的三个 Pod 中只有 A、C 仍计入活跃副本。控制器可以立即请求补建 D。D 一经创建，即使还在 Pending，也能计入活跃副本。此时共有四个可见对象、三个活跃副本，真正就绪的数量还要另看。
+
+对于占用整张 GPU 的推理实例，这段重叠尤其容易观察。旧实例可能还在结束流式请求、释放显存，新 Pod 已经创建，却要等到调度器能为它分配 GPU 才能启动。[Pod 的终止流程](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination-flow)
+
+在实际排查时，可以用下面的命令同时查看对象的阶段和删除标记。若某一行的 `PHASE` 仍是 `Running`，但 `DELETING` 已经出现时间戳，就能解释为什么看到的运行中 Pod 数量和控制器统计的活跃副本数不同。
+
+```bash
+kubectl get pods -l app=web -o custom-columns='NAME:.metadata.name,PHASE:.status.phase,DELETING:.metadata.deletionTimestamp,GRACE:.metadata.deletionGracePeriodSeconds'
+```
+
 ## 二、client-go：从 API 对象变化到本地缓存
 
 上一节说明了控制器要根据当前状态做决策。但集群中的资源可能频繁变化，如果每一次协调都重新从 API Server 查询所有相关对象，会产生大量重复的网络请求。
@@ -142,7 +179,7 @@ client-go 是 Kubernetes 的 Go 客户端库。它提供的 Informer 机制允�
 
 答案是使用 **List 响应自身的 `metadata.resourceVersion`**。它标记了该列表快照对应的资源版本。只要服务端仍保留所需历史，客户端就能够从该位置开始接收后续变化。
 
-<figure><img src="../../media/kubernetes/controller-and-operator-internals/76aa9e78510ffcb70a2d.svg" alt="PlantUML 图 2" loading="lazy"><figcaption>PlantUML 图 2</figcaption></figure>
+<figure><img src="../../media/kubernetes/controller-and-operator-internals/8f70b6449bd293cf9c30.svg" alt="PlantUML 图 2" loading="lazy"><figcaption>PlantUML 图 2</figcaption></figure>
 
 *原理示意：Watch 从快照对应的位置继续监听，填补 List 和 Watch 建立之间可能出现的变化。*
 
@@ -150,7 +187,9 @@ client-go 是 Kubernetes 的 Go 客户端库。它提供的 Informer 机制允�
 
 ### 2. Informer 如何把远程变化变成本地状态
 
-接着看上例中被删除的 Pod B。假设它和 Pod A、C 同属一个 ReplicaSet。控制器收到删除通知后，需要知道 B 原来归谁管理，还要知道这个 ReplicaSet 现在有几个活跃的 Pod。
+在上例的优雅删除过程中，Watch 可以先后收到两条消息。第一条是 `MODIFIED`，B 仍在缓存中，只是多了 `deletionTimestamp`。ReplicaSet Controller 的 `updatePod` 看到这个字段，就会调用 `deletePod`，让所属的 ReplicaSet 进入协调队列。这也解释了为什么上一节的 D 可以在 B 消失之前创建。
+
+第二条是 `DELETED`，表示 B 已从 API 中移除。下面单独看这条通知，假设此时还没有补建 D。控制器需要知道 B 原来归谁管理，还要知道这个 ReplicaSet 现在有几个活跃的 Pod。
 
 这两项信息来自不同的地方。**删除通知保留了 B 原来的归属，更新后的缓存则反映了还剩哪些 Pod。** 要理解两者怎样配合，可以从图中的 `HandleDeltas` 沿两个方向看。
 
@@ -158,7 +197,7 @@ client-go 是 Kubernetes 的 Go 客户端库。它提供的 Informer 机制允�
 
 *图 2　以 Pod B 的删除事件为例。蓝色虚线表示 worker 通过 Pod Lister 读到的缓存数据。ReplicaSet Lister 读取另一份由 ReplicaSet Informer 维护的缓存，图中省略了它的同步过程。布局参考张磊《深入剖析 Kubernetes》第 25 讲。*
 
-在经典的 SharedInformer 实现中，`Reflector` 通过 List 获取初始对象，再通过 Watch 接收后续变化。当它收到 B 的删除事件时，会把这条变化记录交给 `DeltaFIFO`。队列按 Pod 的键组织记录。如果 B 在删除前还发生过一次更新，两条尚未处理的记录就可能排在同一个键下。
+在经典的 SharedInformer 实现中，`Reflector` 通过 List 获取初始对象，再通过 Watch 接收后续变化。当它收到 B 的删除事件时，会把这条变化记录交给 `DeltaFIFO`。队列按 **Pod 的键**组织记录。如果 B 在删除前还发生过一次更新，两条尚未处理的记录就可能排在同一个键下。
 
 **先看图中向下的一支。** Informer 从 `DeltaFIFO` 取出一组记录，交给 `HandleDeltas` 依次处理。处理到删除记录时，它先从本地存储及其索引（`Indexer`）中移除 B。假设期间没有其他变化，此时通过 Pod Lister 查询这组 Pod，就只能查到 A 和 C。
 
@@ -360,7 +399,23 @@ Manager 负责启动缓存和各个控制器。其默认 Client 通常从本地�
 
 如果 Operator 只管理图 4 中的 Kubernetes 子资源，通常可以依靠 ownerReferences 完成级联清理。如果它还为服务创建独立的云端资源，Kubernetes 的垃圾收集器并不知道如何清理这些外部依赖。
 
-Finalizer 用来表达删除对象前仍需完成的清理工作。Operator 可以在创建外部资源前先登记自己的 Finalizer。用户请求删除 CR 时，API Server 设置 `deletionTimestamp`；只要仍存在 Finalizer，对象就会保留，控制器便有机会继续完成清理。
+假设 Operator 还为每个 InferenceService 创建一条外部路由。删除 CR 后，如果负责清理路由的控制器恰好重启，它从哪里得知还有一条路由需要撤销？
+
+Operator 可以在创建路由之前，先把自己负责的清理标识写入 `metadata.finalizers`，确认写入成功后再创建路由。用户发出删除请求时，API Server 接受请求，设置 `metadata.deletionTimestamp`，并保留这份仍有 Finalizer 的 CR。即使控制器随后重启，也能重新读到下面这样的对象。
+
+```yaml
+metadata:
+  name: qwen-service
+  deletionTimestamp: "2026-12-13T10:00:00Z"
+  finalizers:
+    - serving.example.com/route-cleanup
+```
+
+这两个字段回答了不同的问题。**`deletionTimestamp` 告诉控制器应当停止维护服务，转入清理流程。`finalizers` 则列出对象移除前仍须完成的清理事项。Pod 的宽限期给进程留出退出时间，而这条路由要等外部系统确认删除。即使时间戳早已过去，仍然存在的 Finalizer 也会让对象继续保留**。
+
+`deletionTimestamp` **一旦有值，就表示删除流程已经开始**。对正常宽限删除的 Pod，它的值通常是「发起删除的时间 + 宽限期」。这个时间点对应 Pod 的**预期宽限期终点**，API 对象实际消失的时间可以更早，也可能更晚。如果 `finalizers` 里还有条目，即使容器已经退出、时间也过了宽限期，仍然可以查到这个 Pod 对象。负责的控制器完成清理后要**把对应条目从列表里移除**。列表清空后，只要其他删除条件也已满足，API Server 就会完成这次删除，无需再发一次 `DELETE`。
+
+删除一旦开始，已经设置的时间戳就不能清空，控制器也不能再向对象添加新的 Finalizer。这就是为什么登记清理标识要早于创建外部资源。如果登记刚完成，用户就删除了 CR，清理时发现路由尚不存在，控制器也可以安全地结束这次清理。[Finalizer 的语义](https://kubernetes.io/docs/concepts/overview/working-with-objects/finalizers/)
 
 <figure><img src="../../media/kubernetes/controller-and-operator-internals/25e8d913e069db3183d1.svg" alt="PlantUML 图 5" loading="lazy"><figcaption>PlantUML 图 5</figcaption></figure>
 
@@ -438,7 +493,11 @@ func (r *InferenceServiceReconciler) Reconcile(
 
 `reconcileDeployment` 与 `reconcileService` 应使用稳定的资源名称。若同名对象已经存在，要先核对其所有者 UID，防止误接管其他业务对象。更新时仅修改当前控制器负责的字段，例如更新 Service 的端口与选择器时，仍应保留由集群分配的 `clusterIP`。
 
-这段示例只管理可级联删除的子资源，因此在删除分支直接结束。如果业务还需要管理外部资源，就应按照上一节的 Finalizer 流程实现清理，而不能直接跳过。
+函数开头的两个返回分支对应删除过程中的不同时刻。`Get` 仍然成功且 `!svc.DeletionTimestamp.IsZero()` 成立时，CR 还在，控制器已经能看出用户要求停止服务。这里检查字段是否有值，无需拿它和当前时间做比较。若继续执行 `reconcileDeployment`，控制器反而可能把正在回收的工作负载重新建出来。
+
+这段教学代码只管理可级联回收的子资源，因此可以在删除分支直接返回。若登记了上一节的路由 Finalizer，就要在这个分支先撤销路由，再移除自己的标识并提交更新。撤销失败时保留标识，返回错误以便重试。即使上次已经撤销成功、仅更新 CR 失败，再次执行时也应当把“路由已不存在”视为成功。
+
+等到 CR 已经从 API 中移除，队列里仍可能留有一次协调任务。此时 `Get` 返回 `NotFound`，`client.IgnoreNotFound(err)` 会让这次协调正常结束，其他读取错误仍会向上传递。
 
 ### 3. 状态回填：为什么不能只判断 Ready 副本数
 
@@ -542,6 +601,7 @@ Kubernetes 官方的 [sample-controller](https://github.com/kubernetes/sample-co
 | 初始同步与断线恢复 | [reflector.go](https://github.com/kubernetes/client-go/blob/v0.34.0/tools/cache/reflector.go) 中的 `ListAndWatch` 及其上下文版本 |
 | 增量记录与通知顺序 | [delta_fifo.go](https://github.com/kubernetes/client-go/blob/v0.34.0/tools/cache/delta_fifo.go) 的 `Pop`，以及 [shared_informer.go](https://github.com/kubernetes/client-go/blob/v0.34.0/tools/cache/shared_informer.go) 中的 `HandleDeltas` |
 | 同一个键再次入队 | [queue.go](https://github.com/kubernetes/client-go/blob/v0.34.0/util/workqueue/queue.go) 的 `Add`、`Get` 和 `Done`，对照图 3 |
+| 删除标记与活跃副本 | [ObjectMeta](https://github.com/kubernetes/apimachinery/blob/v0.34.0/pkg/apis/meta/v1/types.go) 的 `DeletionTimestamp`，再看 [updatePod](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/controller/replicaset/replica_set.go) 及 [IsPodActive](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/controller/controller_utils.go) |
 | 补建与创建确认 | [replica_set.go](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/controller/replicaset/replica_set.go) 的 `syncReplicaSet`、`manageReplicas`，以及 [ControllerExpectations](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/controller/controller_utils.go) |
 | 滚动更新完成条件 | [deployment_util.go](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/controller/deployment/util/deployment_util.go) 中的 `DeploymentComplete` |
 
