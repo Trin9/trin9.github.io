@@ -142,7 +142,9 @@ DDP 的“每个 rank 只处理自己那一份数据”这个约定，有两个�
 
 ### 3. 弹性启动与多机
 
-`torchrun` 会给每个进程注入 `RANK`、`WORLD_SIZE`、`LOCAL_RANK` 等环境变量；单机用 `--standalone`，多机要指定 `--nnodes`、`--rdzv_backend c10d`、`--rdzv_endpoint`。`--max_restarts` 打开后，节点失败时可以重新组队，**但不会自主恢复训练状态**： 实测跨机DDP训练中，当一台机器的 `torchrun` 被杀，外部守护脚本将其重新拉起后，两边的 `torchrun` 重新会合，启动一组训练 worker，分配 `RANK` 和 `WORLD_SIZE`。训练脚本随后初始化进程组，重新做梯度 All-reduce。这里只是故障后的任务重启，并不是继续之前的训练进度，后者需要靠训练脚本加载 checkpoint，恢复模型、优化器和步数等状态，在实测中没有涉及。
+`torchrun` 会给每个进程注入 `RANK`、`WORLD_SIZE`、`LOCAL_RANK` 等环境变量；单机用 `--standalone`，多机要指定 `--nnodes`、`--rdzv_backend c10d`、`--rdzv_endpoint`。
+
+`--max_restarts` 打开后，节点失败时可以重新组队，**但不会自主恢复训练状态**： 实测跨机DDP训练中，当一台机器的 `torchrun` 被杀，外部守护脚本将其重新拉起后，两边的 `torchrun` 重新会合，启动一组训练 worker，分配 `RANK` 和 `WORLD_SIZE`。训练脚本随后初始化进程组，重新做梯度 All-reduce。这里只是故障后的任务重启，并不是继续之前的训练进度，后者需要靠训练脚本加载 checkpoint，恢复模型、优化器和步数等状态，在实测中没有涉及。
 
 ---
 
