@@ -3,17 +3,16 @@ title: AI 集群通信技术全景：从底层互联到上层通信库
 date: 2026-12-11
 description: 分层梳理 AI 集群的机内互联、跨节点网络与通信库，以及训练和推理中的工程取舍。
 tags:
-  - GPU Networking
   - NCCL
   - RDMA
-sourceId: 536f4f3ab72501cec4b607f6973c4ad012f78633110f17d0e4d72fa555d4d843
+sourceId: 5b9d37c1b3fd4d12d4d450256807d06e96f8d599e64c37ec41e4f9d86dace3c7
 ---
 
 在大模型训练与分布式推理里，算力（GPU）固然重要，但**通信**往往才是决定集群扩展效率（MFU）和推理延迟的瓶颈。这篇笔记梳理 AI 算力集群里的通信技术栈：机内互联（NVLink、PCIe）、机间网络（TCP、IB、RoCE、GPUDirect RDMA）、上层通信库（NCCL、Gloo、NIXL），以及不同场景下的选型。
 
-和其他几篇笔记的分工：通信原语、代价模型、Ring / Tree 算法见 [集合通信笔记](../collective-communication/)；DDP（分布式数据并行）怎样使用这些通信见 [PyTorch 分布式数据并行核心原理与通信架构](../../pytorch/pytorch-ddp/)。
+和其他几篇笔记的分工：通信原语、代价模型、Ring / Tree 算法见 <a href="https://trin9.github.io/communication/collective-communication/">集合通信笔记</a>；DDP（分布式数据并行）怎样使用这些通信见 <a href="https://trin9.github.io/pytorch/pytorch-ddp/">PyTorch 分布式数据并行核心原理与通信架构</a>。
 
-> **版本与证据说明：** 带宽规格是各代硬件的公开数字，标 **[文档]**；标 **[实测]** 的来自本项目训练机（每台 4×V100-SXM2，NVLink 全连接，两台之间只有 TCP；torch 2.2.0a0 / CUDA 12.3 / NCCL 2.19.3）的实验。本项目的环境里**没有** InfiniBand、RoCE 或 GPUDirect RDMA，所以这几项只有文档层面的说明，没有本项目的实测。项目有两条线：**TFT**（Temporal Fusion Transformer，时间序列预测模型，在 GPU 上训练）和 **强化学习策略模型**（为每个对象每天选一个调整系数，在 CPU 上训练）。
+> **版本与证据说明：** 带宽规格是各代硬件的公开数字，标 **[文档]**；标 **[实测]** 的来自某项目机器（每台 4×V100-SXM2，NVLink 全连接，两台之间只有 TCP；torch 2.2.0a0 / CUDA 12.3 / NCCL 2.19.3）的实验。本项目的环境里**没有** InfiniBand、RoCE 或 GPUDirect RDMA，所以这几项只有文档层面的说明，实测。
 
 ---
 
@@ -72,7 +71,7 @@ sourceId: 536f4f3ab72501cec4b607f6973c4ad012f78633110f17d0e4d72fa555d4d843
 
 没有 NVLink 时（如多张 RTX 4090），GPU 之间的通信要走 PCIe：PCIe 4.0 x16 单向约 32 GB/s，PCIe 5.0 x16 约 64 GB/s **[文档]**。即使有 NVLink，PCIe 仍是 GPU 与网卡、GPU 与 CPU 之间的通道；这也是 GPUDirect RDMA 要发挥最大效能时，网卡最好与 GPU 挂在同一个 PCIe Switch 或同一个 NUMA 节点下的原因（见第三章）。
 
-> **项目对照：** 本项目每台机器 4 张 V100-SXM2，两两 `NV2`。V100 的单卡单向峰值是 150 GB/s，机内 NCCL all-reduce 的 busbw 实测约 121 GB/s（495 MB 消息），是峰值的 81%；NCCL 的拓扑日志里也有个 120 GB/s（每条环 20 GB/s × 6 条环），但那是 NCCL 为 V100 NVLink 内置的常数，不是测量，不能当作独立印证。**[实测]**
+> 
 
 ---
 
@@ -101,15 +100,6 @@ sourceId: 536f4f3ab72501cec4b607f6973c4ad012f78633110f17d0e4d72fa555d4d843
 
 *图 2　传统 TCP 路径与 GPUDirect RDMA 路径的对比。*
 
-### 3. 本项目的实测：只有 TCP
-
-> **项目对照：** 本项目的两台训练机之间**只有 TCP**（MTU 1450，往返约 84 µs，没有 IB / RDMA），NCCL 日志里能看到 `NET/IB : No device found.` 然后 `NET/Socket : Using [0]eth0:<ip>`，以及 `NET/Socket : GPU Direct RDMA Disabled for HCA 0 'eth0'`。**[实测]** 在这条路径上：
->
-> - 495 MB 的 all-reduce，机内 4 卡 6.1 ms（busbw 121 GB/s），跨机 4+4 437 ms（busbw 1.98 GB/s），时间差约 71 倍；4 B 的小消息则是 40 µs 对 115 µs，只差约 2.9 倍。
-> - 调 NCCL 的 socket 参数（`NCCL_SOCKET_NTHREADS` × `NCCL_NSOCKS_PERTHREAD`，乘积 4–8）能把跨机 busbw 从 1.96（默认设置的对照组，与上一条的 1.98 是不同批次的测量）提到 2.6–3.2 GB/s，提高 34%–61%；乘积大到 32、64 反而回落。
-> - 结论：在没有 RDMA 的环境里，NCCL 的 Socket 传输默认每条连接只用 1 个辅助线程、1 个 socket；调大这两个值能多拿到三四成到六成的带宽，但本项目没有可靠的网络上限数据，不能说“打满”，而且离机内 NVLink 仍差近两个数量级。
->
-> 完整数据见 [集合通信笔记 §二](../collective-communication/#%E4%BA%8C%E4%BB%A3%E4%BB%B7%E6%A8%A1%E5%9E%8B%E6%90%AC%E4%B8%80%E6%AC%A1%E8%A6%81%E5%A4%9A%E4%B9%85busbw-%E6%80%8E%E4%B9%88%E8%AF%BB)。
 
 ---
 
@@ -150,7 +140,7 @@ sourceId: 536f4f3ab72501cec4b607f6973c4ad012f78633110f17d0e4d72fa555d4d843
 | **运维复杂度** | 简单（有 IP 能 ping 通即可） | 复杂（要精细调优 PFC / ECN，防死锁与丢包） | 中等（要配置子网管理器） |
 | **典型使用** | 数据并行、中小模型、没有 RDMA 的环境 | 大规模训练与推理集群 | 大规模训练集群 |
 
-> 延迟数字是通行的量级，具体取决于硬件、拓扑与配置，**[文档]**，本项目只测过 TCP 那一列。
+> 延迟数字是通行的量级，具体取决于硬件、拓扑与配置，**[文档]**。
 >
 > **关于“超大规模必须用 IB”的说法：** 这并不成立。Meta 公开过他们的 RoCE 训练网络：把数万张 GPU 互联起来，训练了 Llama 3.1 405B 等模型；同时文章也提到 RoCE 的流控比 InfiniBand 粗粒度，需要在拥塞扩散与带宽利用率之间更仔细地平衡。（来源：Meta Engineering，[RoCE networks for distributed AI training at scale](https://engineering.fb.com/2024/08/05/data-center-engineering/roce-network-distributed-ai-training-at-scale/)，2024-08-05。**[文档]**）所以 IB 与 RoCE 的取舍主要是**成本、生态与运维能力**，不是规模的硬门槛。
 
@@ -168,11 +158,10 @@ sourceId: 536f4f3ab72501cec4b607f6973c4ad012f78633110f17d0e4d72fa555d4d843
 
 *图 3　各层互联的带宽（GB/s，对数坐标）。蓝点是规格（单向线速率），橙色菱形是本项目实测。NVLink 2（V100）的单卡单向峰值 150 GB/s，实测 NCCL busbw 121 GB/s；跨机 TCP 默认设置下 1.98 GB/s，调 socket 参数后最好的一组 3.16 GB/s，与 10–25 GbE 同一量级。注意 busbw 在 Ring 下才约等于链路速率，Tree 下会高估。*
 
-**几点读法：**
+**解读说明：**
 
-1. **规格与实测要分开看。** 蓝点是线速率，没有任何协议开销；橙点是实际跑出来的。机内 NVLink 实测达到峰值的 81%；跨机这条链路的网卡线速率本项目没有记录，只有实测值（2–3 GB/s）。另外要注意：Python socket 测得的 TCP 多流是 2.26 GB/s，而 NCCL 调参后跑到了 3.16 GB/s，说明“网络的真实上限”并没有测准，**那个 2.26 只是该测试工具的结果**。**[实测]**
-2. **跨机能不能划算，看一个比值。** 粗略地，跨机 4+4 每步的通信开销约等于“梯度大小 ÷ 2–3 GB/s × 约 1.75”（495 MB 的梯度约 0.3–0.4 s）。只有每步的计算时间远大于这个数，跨机才划算。**[推算]** 本项目的合成负载 M124（梯度 495 MB）在 4+4 上，每卡 1,024 / 4,096 / 16,384 个 token 时对单卡的扩展效率分别是 17% / 47% / 85%（调 socket 参数后 25% / 57% / 88%）。**[实测]**
-3. **TFT 自己的梯度只有 3.8 MB**，机内通信几乎可以忽略（占步时 0.05%–0.15%）；跨机一次约 5.9 ms，约占步时的 4%–5%，通信不是瓶颈。项目的结论是 **TFT 不需要跨机**：单机 4 卡一次完整训练只要约 1.27 小时，再加一台机器带来的复杂度不值得。**[推算]**
+1. **规格与实测要分开看。** 蓝点是线速率，没有任何协议开销；橙点是实际跑出来的。机内 NVLink 实测达到峰值的 81%；跨机这条链路的网卡线速率没有记录，只有实测值（2–3 GB/s）。
+2. **跨机能不能划算，看一个比值。** 粗略地，跨机 4+4 每步的通信开销约等于“梯度大小 ÷ 2–3 GB/s × 约 1.75”（495 MB 的梯度约 0.3–0.4 s）。只有每步的计算时间远大于这个数，跨机才划算。
 
 ---
 
@@ -182,7 +171,7 @@ sourceId: 536f4f3ab72501cec4b607f6973c4ad012f78633110f17d0e4d72fa555d4d843
 
 ### 1. 分布式训练：集合通信库
 
-训练里的通信以**规整、同步的集合通信**为主（梯度 `AllReduce`、参数 `AllGather` 等，见 [集合通信笔记](../collective-communication/)）。常见实现：
+训练里的通信以**规整、同步的集合通信**为主（梯度 `AllReduce`、参数 `AllGather` 等，见 <a href="https://trin9.github.io/communication/collective-communication/">集合通信笔记</a>）。常见实现：
 
 1. **NCCL（NVIDIA 最主流的方案）。**
    - 默认优先探测 IB / RoCE 网卡；没有 RDMA 硬件就自动回退到 **NCCL over Socket（TCP）**。
@@ -200,7 +189,7 @@ sourceId: 536f4f3ab72501cec4b607f6973c4ad012f78633110f17d0e4d72fa555d4d843
 - **训练（NCCL）：** 参与方固定、数据量规整、集体同步。
 - **推理（NIXL）：** 请求动态到达，节点之间不对齐，搬运的是海量 KV Cache，是**点对点（P2P）**的。
 
-**NIXL（NVIDIA Inference Xfer Library）** 统一抽象了 NVLink、RDMA（IB / RoCE）、主机内存乃至本地存储等不同介质，为分布式推理（如 NVIDIA Dynamo、llm-d 里的 PD 分离）提供低延迟、异步、点对点的 KV Cache 传输。PD 分离本身的原理见 vLLM 笔记 §四。
+**NIXL（NVIDIA Inference Xfer Library）** 统一抽象了 NVLink、RDMA（IB / RoCE）、主机内存乃至本地存储等不同介质，为分布式推理（如 NVIDIA Dynamo、llm-d 里的 PD 分离）提供低延迟、异步、点对点的 KV Cache 传输。
 
 ### 3. 什么时候用哪个
 
@@ -220,8 +209,8 @@ sourceId: 536f4f3ab72501cec4b607f6973c4ad012f78633110f17d0e4d72fa555d4d843
 
 ### 1. 网络选型指南
 
-- **单机能装下模型，只想多机扩展数据吞吐（纯 DDP）：** NCCL over TCP 可能就够。判断方法见第四章 §2：每步通信约 “梯度大小 ÷ 2–3 GB/s × 1.75”，只有计算时间远大于它才划算。优化手段：梯度累积降低通信频率，通信与计算重叠（Overlap）藏延迟，必要时 fp16 压缩。本项目在跨机 4+4 的合成负载上，累积 4 次让每个 micro-step 的耗时下降 31%–34%，fp16 压缩下降 26%–36%。**[实测，每格 1–3 次]**
-- **模型太大，必须跨机切分（TP / PP / EP）：** 建议使用 **RoCE v2 或 InfiniBand**。原因是 TP 每层前向反向都要同步激活、EP 每层要做 AllToAll，通信在关键路径上、藏不住（PP 的通信量小，对网络的要求低得多）；跨机 TCP 的带宽（本项目实测 2–3 GB/s）和延迟都撑不住。**这是依据通信量与带宽比值做的推断，本项目没有在 RDMA 环境上做过对照实验。** **[推断]**
+- **单机能装下模型，只想多机扩展数据吞吐（纯 DDP）：** NCCL over TCP 可能就够。每步通信约 “梯度大小 ÷ 2–3 GB/s × 1.75”，只有计算时间远大于它才划算。优化手段：梯度累积降低通信频率，通信与计算重叠（Overlap）藏延迟，必要时 fp16 压缩。
+- **模型太大，必须跨机切分（TP / PP / EP）：** 建议使用 **RoCE v2 或 InfiniBand**。原因是 TP 每层前向反向都要同步激活、EP 每层要做 AllToAll，通信在关键路径上、藏不住（PP 的通信量小，对网络的要求低得多）；跨机 TCP 的带宽（本项目实测 2–3 GB/s）和延迟都撑不住。
 
 ### 2. 常用环境变量速查
 
@@ -250,9 +239,8 @@ export NCCL_NSOCKS_PERTHREAD=1
 export NCCL_IB_GID_INDEX=3
 ```
 
-> **项目对照：** 本项目 NCCL 2.19.3 的跨机实验里，第 5 项是效果最明显的一个：乘积 4–8 的几个组合（如 4×1、4×2、1×8）把 495 MB 的 busbw 提高了 34%–61%，乘积 32、64 回落到接近默认。前几名之间的差别在测量噪声之内，所以结论是“乘积 4–8 比默认好”，不是某个组合最优。**[实测，每格 3 次]**
 
-Gloo 对应的变量是 `GLOO_SOCKET_IFNAME`（指定网卡）。关于 `NCCL_ALGO` / `NCCL_PROTO`（强制算法与协议）见 [集合通信笔记 §四](../collective-communication/#%E5%9B%9Btree-%E4%B8%8E-nccl-%E7%9A%84%E7%AE%97%E6%B3%95%E9%80%89%E6%8B%A9)，DDP 层面的故障速查见 [DDP 笔记 §五](../../pytorch/pytorch-ddp/#%E4%BA%94%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5%E6%9C%80%E5%B0%8F%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%8E%92%E6%9F%A5)。
+Gloo 对应的变量是 `GLOO_SOCKET_IFNAME`（指定网卡）。关于 `NCCL_ALGO` / `NCCL_PROTO`（强制算法与协议）见 <a href="https://trin9.github.io/communication/collective-communication/#%E5%9B%9Btree-%E4%B8%8E-nccl-%E7%9A%84%E7%AE%97%E6%B3%95%E9%80%89%E6%8B%A9">集合通信笔记 §四</a>，DDP 层面的故障速查见 <a href="https://trin9.github.io/pytorch/pytorch-ddp/#%E4%BA%94%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5%E6%9C%80%E5%B0%8F%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%8E%92%E6%9F%A5">DDP 笔记 §五</a>。
 
 ---
 
@@ -276,7 +264,7 @@ Gloo 对应的变量是 `GLOO_SOCKET_IFNAME`（指定网卡）。关于 `NCCL_AL
 | KV Cache | 注意力里缓存的 Key / Value，PD 分离里要在实例之间搬运 |
 | MFU | Model FLOPs Utilization，模型算力利用率 |
 | TP / PP / EP / DP | 张量并行 / 流水线并行 / 专家并行 / 数据并行 |
-| busbw / algbw | 总线带宽 / 算法带宽，见 [集合通信笔记](../collective-communication/) |
+| busbw / algbw | 总线带宽 / 算法带宽，见 <a href="https://trin9.github.io/communication/collective-communication/">集合通信笔记</a> |
 | MTU / RTT | Maximum Transmission Unit（最大传输单元）/ Round-Trip Time（往返时间） |
 
 ---
@@ -290,4 +278,4 @@ Gloo 对应的变量是 `GLOO_SOCKET_IFNAME`（指定网卡）。关于 `NCCL_AL
 - **RoCE 在大规模训练里的实践：** Meta Engineering，[RoCE networks for distributed AI training at scale](https://engineering.fb.com/2024/08/05/data-center-engineering/roce-network-distributed-ai-training-at-scale/)。
 - **PyTorch 分布式：** [Distributed Overview](https://pytorch.org/tutorials/beginner/dist_overview.html)、[torch.distributed（2.2）](https://docs.pytorch.org/docs/2.2/distributed.html)（后端对原语的支持表）。
 - **AWS EFA：** [Elastic Fabric Adapter](https://aws.amazon.com/hpc/efa/)。
-- **相关笔记：** [集合通信](../collective-communication/)、[PyTorch DDP 核心原理与通信架构](../../pytorch/pytorch-ddp/)。
+- **相关笔记：** <a href="https://trin9.github.io/communication/collective-communication/">集合通信</a>、<a href="https://trin9.github.io/pytorch/pytorch-ddp/">PyTorch DDP 核心原理与通信架构</a>。
