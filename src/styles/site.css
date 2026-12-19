@@ -342,6 +342,9 @@ code, pre { font-family: var(--mono); }
 figcaption { margin-top: .45rem; color: var(--muted); font-size: .86rem; }
 details { padding: .55rem .8rem; border: 1px solid var(--line); border-radius: .55rem; }
 .prose details { margin: .9rem 0; }
+.prose .foldable-callout { background: var(--hover); }
+.prose .foldable-callout > summary { font-weight: 650; }
+.prose .foldable-callout > :last-child:not(summary) { margin-bottom: .15rem; }
 summary { cursor: pointer; color: var(--accent); }
 hr { border: 0; border-top: 1px solid var(--line); }
 .article-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }

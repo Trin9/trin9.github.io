@@ -1,6 +1,7 @@
 import { satteri } from "@astrojs/markdown-satteri"
 import { defineConfig } from "astro/config"
 import katex from "katex"
+import { foldableCallouts } from "./src/markdown/foldableCallouts.mjs"
 import config from "./blog.config.json" with { type: "json" }
 
 const url = new URL(process.env.BLOG_SITE ?? config.site)
@@ -32,7 +33,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({
       features: { math: true },
-      hastPlugins: [{ name: "wrap-tables", element: { filter: ["table"], visit: wrapTable } }],
+      hastPlugins: [foldableCallouts, { name: "wrap-tables", element: { filter: ["table"], visit: wrapTable } }],
       mdastPlugins: [{ name: "render-math", math: renderMath, inlineMath: renderMath }],
     }),
     shikiConfig: { themes: { dark: "github-dark" }, defaultColor: false },
