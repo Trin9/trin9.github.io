@@ -1,11 +1,11 @@
 ---
-import { collections, defaultCollection, href } from "../articles.mjs"
+import { collections, collectionHref } from "../articles.mjs"
 
 const { collection } = Astro.props
 ---
 <nav class="collection-nav" aria-label="Blog sections">
   {collections.map(([path, title]) => (
-    <a href={href(path === defaultCollection ? "" : path)} aria-current={path === collection ? "location" : undefined}>
+    <a href={collectionHref(path)} aria-current={path === collection ? "location" : undefined}>
       {title}
     </a>
   ))}

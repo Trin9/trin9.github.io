@@ -4,5 +4,5 @@ import PostList from "../components/PostList.astro"
 import { posts, tagsFor } from "../articles.mjs"
 ---
 <Site title="All Posts" feed collection={null} tags={tagsFor(posts)}>
-  <PostList posts={posts} title="All Posts" />
+  <PostList collection={null} posts={posts} title="All Posts" />
 </Site>

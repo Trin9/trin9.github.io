@@ -28,7 +28,7 @@ const collection = collectionFor(path)
 const entries = post ? [] : postsIn(path)
 const parent = path.split("/").slice(0, -1).join("/")
 ---
-<Site title={title} description={post?.frontmatter.description} feed={!post} article={!!post} collection={collection} tags={tagsFor(entries)} hasArticleNav={headings.length > 0}>
+<Site title={title} description={post?.frontmatter.description} feed={!post} collection={collection} tags={tagsFor(entries)} hasArticleNav={headings.length > 0}>
   <Fragment slot="article-nav">
     {headings.length > 0 && <ArticleContents headings={headings} />}
   </Fragment>
@@ -51,6 +51,6 @@ const parent = path.split("/").slice(0, -1).join("/")
       </nav>
     </article>
   ) : (
-    <PostList title={title} posts={entries} />
+    <PostList collection={collection} title={title} posts={entries} />
   )}
 </Site>

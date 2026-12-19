@@ -66,3 +66,7 @@ export function href(path = "") {
   const base = import.meta.env.BASE_URL.replace(/\/$/, "")
   return path ? base + "/" + path + "/" : base + "/"
 }
+
+export function collectionHref(collection) {
+  return href(collection === defaultCollection ? "" : collection)
+}

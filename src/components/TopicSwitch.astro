@@ -1,0 +1,37 @@
+---
+import { collections, collectionFor, collectionHref, defaultCollection, href, sections, titleFor } from "../articles.mjs"
+
+const { collection, title } = Astro.props
+const current = Astro.url.pathname
+const topics = sections.filter(path =>
+  !collections.some(([root]) => path === root) && (!collection || collectionFor(path) === collection),
+)
+const home = collection ? collectionHref(collection) : href("blog")
+const atCollection = current === home || (collection && current === href(collection))
+
+function topicLabel(path: string) {
+  const parts = path.split("/")
+  const group = collectionFor(path)
+  const labels = parts.map((_, index) => titleFor(parts.slice(0, index + 1).join("/")))
+  const collectionPrefix = parts[0] === group
+  if (collectionPrefix && collection) labels.shift()
+  if (!collectionPrefix && !collection) labels.unshift(titleFor(defaultCollection))
+  return labels.join(" / ")
+}
+---
+{topics.length ? (
+  <>
+    <h1 class="visually-hidden">{title}</h1>
+    <details class="topic-switch" data-topic-switch>
+      <summary>{title}</summary>
+      <nav class="topic-menu" aria-label="Switch topic">
+        <ul class="section-links">
+          <li><a href={home} aria-current={atCollection ? "page" : undefined}>{collection ? titleFor(collection) : "All Posts"}</a></li>
+          {topics.map(path => (
+            <li><a href={href(path)} aria-current={current === href(path) ? "page" : undefined}>{topicLabel(path)}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  </>
+) : <h1>{title}</h1>}

@@ -7,5 +7,5 @@ import { defaultCollection, postsIn, tagsFor, titleFor } from "../articles.mjs"
 const posts = postsIn(defaultCollection)
 ---
 <Site title={config.title} feed collection={defaultCollection} tags={tagsFor(posts)}>
-  <PostList posts={posts} title={titleFor(defaultCollection)} />
+  <PostList collection={defaultCollection} posts={posts} title={titleFor(defaultCollection)} />
 </Site>

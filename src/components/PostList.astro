@@ -1,7 +1,9 @@
 ---
 import { href, publicationDate, titleFor } from "../articles.mjs"
 
-const { posts, title } = Astro.props
+import TopicSwitch from "./TopicSwitch.astro"
+
+const { posts, title, collection } = Astro.props
 ---
 <div class="feed-controls" data-controls hidden>
   <label class="search-field">
@@ -10,7 +12,7 @@ const { posts, title } = Astro.props
   </label>
 </div>
 <header class="feed-heading">
-  <h1>{title}</h1>
+  <TopicSwitch title={title} collection={collection} />
   <p class="search-count" data-count role="status">{posts.length} {posts.length === 1 ? "post" : "posts"}</p>
 </header>
 <ul class="posts">
@@ -43,6 +45,17 @@ const { posts, title } = Astro.props
       const buttons = [...this.querySelectorAll<HTMLButtonElement>("[data-tag]")]
       const count = this.querySelector<HTMLElement>("[data-count]")!
       const empty = this.querySelector<HTMLElement>("[data-empty]")!
+      const topicSwitch = this.querySelector<HTMLDetailsElement>("[data-topic-switch]")
+      if (topicSwitch) {
+        document.addEventListener("click", event => {
+          if (!event.composedPath().includes(topicSwitch)) topicSwitch.open = false
+        })
+        topicSwitch.addEventListener("keydown", event => {
+          if (event.key !== "Escape" || !topicSwitch.open) return
+          topicSwitch.open = false
+          topicSwitch.querySelector("summary")?.focus()
+        })
+      }
       const entries = Array.from(this.querySelectorAll<HTMLElement>("[data-post]"), (element) => ({
         element,
         text: element.dataset.search!.toLowerCase(),

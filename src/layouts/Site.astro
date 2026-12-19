@@ -6,7 +6,7 @@ import CategoryNav from "../components/CategoryNav.astro"
 import CollectionNav from "../components/CollectionNav.astro"
 import "../styles/site.css"
 
-const { title, description, feed = false, article = false, hasArticleNav = false, collection = defaultCollection, tags = [] } = Astro.props
+const { title, description, feed = false, hasArticleNav = false, collection = defaultCollection, tags = [] } = Astro.props
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -24,8 +24,9 @@ const { title, description, feed = false, article = false, hasArticleNav = false
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="masthead">
-      <div class="frame header-inner">
+      <div class:list={["frame", "header-inner", { "with-collections": feed }]}>
         <a class="brand" href={href()}>{config.title}</a>
+        {feed && <CollectionNav collection={collection} />}
         <nav class="site-nav" aria-label="Main navigation">
           <button class="theme-toggle" type="button" aria-label="Light theme" aria-pressed="false" hidden>
             <span class="moon" aria-hidden="true">☾</span>
@@ -42,7 +43,6 @@ const { title, description, feed = false, article = false, hasArticleNav = false
           <CategoryNav collection={collection} />
         </aside>
         <main id="main" tabindex="-1" class="feed-main">
-          <CollectionNav collection={collection} />
           <details class="compact-categories">
             <summary>Topics</summary>
             <CategoryNav collection={collection} />
@@ -52,15 +52,7 @@ const { title, description, feed = false, article = false, hasArticleNav = false
         <BlogSidebar tags={tags} />
       </post-filter>
     ) : (
-      <div class:list={["reading-frame", { "with-post-tree": article, "with-article-nav": hasArticleNav }]}>
-        {article && <aside class="category-aside">
-          <h2 class="sidebar-heading">Topics</h2>
-          <CategoryNav collection={collection} />
-        </aside>}
-        {article && <details class="compact-categories">
-          <summary>Topics</summary>
-          <CategoryNav collection={collection} />
-        </details>}
+      <div class:list={["reading-frame", { "with-article-nav": hasArticleNav }]}>
         {hasArticleNav && <slot name="article-nav" />}
         <main id="main" tabindex="-1"><slot /></main>
       </div>
