@@ -50,7 +50,7 @@ loss.backward()
 
 一次常规训练迭代的流程如下。
 
-<figure><img src="../../media/pytorch/pytorch-autograd/765b795683656ab98bbd.svg" alt="PyTorch 模型定义与一次完整的训练迭代" loading="lazy" style="width:610px"><figcaption>PyTorch 模型定义与一次完整的训练迭代</figcaption></figure>
+<figure><img src="../../media/pytorch/pytorch-autograd/765b795683656ab98bbd.svg" alt="PyTorch 模型定义与一次完整的训练迭代" loading="lazy" style="max-width:min(100%, 610px)"><figcaption>PyTorch 模型定义与一次完整的训练迭代</figcaption></figure>
 
 这里需要区分几个操作：
 
@@ -163,7 +163,7 @@ $$
 
 前向传播根据已知输入和参数计算数值；反向传播则利用链式法则计算损失对各个中间量和参数的导数。
 
-<figure><img src="../../media/pytorch/pytorch-autograd/b90fae7e4bfeb903e381.svg" alt="同一个线性模型的前向数值计算与反向梯度传播" loading="lazy" style="width:610px"><figcaption>同一个线性模型的前向数值计算与反向梯度传播</figcaption></figure>
+<figure><img src="../../media/pytorch/pytorch-autograd/b90fae7e4bfeb903e381.svg" alt="同一个线性模型的前向数值计算与反向梯度传播" loading="lazy" style="max-width:min(100%, 610px)"><figcaption>同一个线性模型的前向数值计算与反向梯度传播</figcaption></figure>
 
 上面的图把前向和反向放在一起看。如果想跟着每一步运算走，可以把同一个例子再展开。在下面两张图里，`y_pred` 就是 $y$，`y_true` 就是目标值 $t$，`diff` 就是误差 $r$。图里的 `grad=True/False` 指的是 `requires_grad`。
 
@@ -337,7 +337,7 @@ show_backward_graph(loss.grad_fn)
 
 对于二维输入的 `nn.Linear` 和本文的损失表达式，一种典型的节点关系如下。`MeanBackward0`、`PowBackward0` 等名称用于说明实现结构，并不是稳定的公共 API。
 
-<figure><img src="../../media/pytorch/pytorch-autograd/7ec5cd5d3be112d1c24a.svg" alt="nn.Linear 示例中的典型 Autograd 反向节点关系" loading="lazy" style="width:510px"><figcaption>nn.Linear 示例中的典型 Autograd 反向节点关系</figcaption></figure>
+<figure><img src="../../media/pytorch/pytorch-autograd/7ec5cd5d3be112d1c24a.svg" alt="nn.Linear 示例中的典型 Autograd 反向节点关系" loading="lazy" style="max-width:min(100%, 510px)"><figcaption>nn.Linear 示例中的典型 Autograd 反向节点关系</figcaption></figure>
 
 这张图可以分成三部分理解：
 
@@ -446,7 +446,7 @@ $$
 \frac{\partial f}{\partial w}=2w+1=5
 $$
 
-<figure><img src="../../media/pytorch/pytorch-autograd/151d4809373a8333f8b0.svg" alt="同一个参数经过多条计算路径时，梯度贡献在反向传播中汇合" loading="lazy" style="width:530px"><figcaption>同一个参数经过多条计算路径时，梯度贡献在反向传播中汇合</figcaption></figure>
+<figure><img src="../../media/pytorch/pytorch-autograd/151d4809373a8333f8b0.svg" alt="同一个参数经过多条计算路径时，梯度贡献在反向传播中汇合" loading="lazy" style="max-width:min(100%, 530px)"><figcaption>同一个参数经过多条计算路径时，梯度贡献在反向传播中汇合</figcaption></figure>
 
 ```python
 import torch
@@ -590,7 +590,7 @@ assert x.grad is None
 
 参数张量及其 `.grad` 则具有不同的生命周期。只要参数仍然存在，梯度可以继续被优化器读取，或者被下一次反向传播累积。
 
-<figure><img src="../../media/pytorch/pytorch-autograd/916c96d5ee1f4119efe9.svg" alt="反向计算图与参数梯度具有不同的生命周期" loading="lazy" style="width:610px"><figcaption>反向计算图与参数梯度具有不同的生命周期</figcaption></figure>
+<figure><img src="../../media/pytorch/pytorch-autograd/916c96d5ee1f4119efe9.svg" alt="反向计算图与参数梯度具有不同的生命周期" loading="lazy" style="max-width:min(100%, 610px)"><figcaption>反向计算图与参数梯度具有不同的生命周期</figcaption></figure>
 
 例如，下面的平方计算需要保留用于反向的输入信息：
 
@@ -810,7 +810,7 @@ PyTorch 的许多内置算子反向规则由源码中的 `tools/autograd/derivat
 
 当调用 `loss.backward()` 时，Python 层的自动求导 API 会进入 PyTorch 的 C++ Autograd Engine。引擎从给定的输出和初始梯度出发，组织反向任务，并根据节点之间的依赖关系调度计算。
 
-<figure><img src="../../media/pytorch/pytorch-autograd/30e1ea6ce39bbae3ab37.svg" alt="PyTorch Autograd Engine 的反向计算调度与梯度累积" loading="lazy" style="width:600px"><figcaption>PyTorch Autograd Engine 的反向计算调度与梯度累积</figcaption></figure>
+<figure><img src="../../media/pytorch/pytorch-autograd/30e1ea6ce39bbae3ab37.svg" alt="PyTorch Autograd Engine 的反向计算调度与梯度累积" loading="lazy" style="max-width:min(100%, 600px)"><figcaption>PyTorch Autograd Engine 的反向计算调度与梯度累积</figcaption></figure>
 
 以反向图上的某个节点为例，引擎需要完成的事情可以概括为：
 
@@ -861,7 +861,7 @@ ONNX 是模型表示规范；ONNX Runtime 则是能够优化和执行符合相�
 
 假设将线性模型 $y=wx+b$ 的乘加运算显式表示为 ONNX 算子，其前向数据流可以画成如下形式。
 
-<figure><img src="../../media/pytorch/pytorch-autograd/37f042fafb935b9a9a80.svg" alt="线性模型导出为 ONNX 后的一种等价前向数据流" loading="lazy" style="width:550px"><figcaption>线性模型导出为 ONNX 后的一种等价前向数据流</figcaption></figure>
+<figure><img src="../../media/pytorch/pytorch-autograd/37f042fafb935b9a9a80.svg" alt="线性模型导出为 ONNX 后的一种等价前向数据流" loading="lazy" style="max-width:min(100%, 550px)"><figcaption>线性模型导出为 ONNX 后的一种等价前向数据流</figcaption></figure>
 
 这是同一个标量线性模型的一种等价表示，不代表 `nn.Linear` 一定会导出为 `Mul` 和 `Add`。常见的矩阵形式线性层还可能被表示为 `Gemm`、`MatMul` 和 `Add` 等算子组合。实际算子结构取决于导出器、算子集以及图优化方式。
 
@@ -875,7 +875,7 @@ PyTorch 的模型导出与 eager Autograd 的反向建图是两个不同的过�
 
 捕获面向的是模型的可导出计算语义，而不是直接将 `loss.grad_fn` 指向的反向节点图序列化。所以，导出前向推理模型时通常不需要先训练一次，也不需要先调用 `loss.backward()`。
 
-<figure><img src="../../media/pytorch/pytorch-autograd/600ce03449b31b513b7b.svg" alt="从同一个 PyTorch 模型出发的训练路径与模型导出、推理路径" loading="lazy" style="width:650px"><figcaption>从同一个 PyTorch 模型出发的训练路径与模型导出、推理路径</figcaption></figure>
+<figure><img src="../../media/pytorch/pytorch-autograd/600ce03449b31b513b7b.svg" alt="从同一个 PyTorch 模型出发的训练路径与模型导出、推理路径" loading="lazy" style="max-width:min(100%, 650px)"><figcaption>从同一个 PyTorch 模型出发的训练路径与模型导出、推理路径</figcaption></figure>
 
 当需要独立部署已经训练好的模型时，下面是一种基于现代导出器的调用形式：
 
