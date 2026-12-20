@@ -4,8 +4,6 @@ date: 2026-12-10
 description: 以一次调度迭代为主线，拆解 Token Budget、请求队列、KV Cache 分配、抢占与结果回写。
 tags:
   - vllm
-  - source-code
-  - scheduler
 sourceId: a85d7825621689a7920cfd65ec2187228d88cc92a3517966337ca84dba4ff10d
 ---
 
