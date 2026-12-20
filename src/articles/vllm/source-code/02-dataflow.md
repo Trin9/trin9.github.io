@@ -4,8 +4,6 @@ date: 2026-12-10
 description: 沿着离线和在线推理调用链，梳理从请求输入、预处理到调度、执行和输出的完整数据流。
 tags:
   - vllm
-  - source-code
-  - dataflow
 sourceId: 77a4e48a9d9a161a07e5546c4a861d563838a05e1278831aac539a1e7c66f72b
 ---
 
