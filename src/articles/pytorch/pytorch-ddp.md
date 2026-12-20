@@ -166,7 +166,8 @@ DDP 的“每个 rank 只处理自己那一份数据”这个约定，有两个�
 
 - **单机多进程：** 启动多个独立的 Python 进程，梯度张量放在主内存里，Gloo 在进程之间做 All-Reduce。**同一台机器上的进程之间走的也是 TCP**（通过本机 IP，或者 `GLOO_SOCKET_IFNAME` 指定的网卡，指定 `lo` 就是回环），**不是共享内存**。
 - **多机 CPU 集群：** 通过常规网卡走 TCP/IP，在多台机器的主内存之间交换并归约梯度。
-- **注意线程数：** 用 `mp.Process` / `mp.spawn` 拉起 CPU 进程时，每个进程的算子线程数默认等于核数，进程一多就严重超订，必须设 `OMP_NUM_THREADS` / `MKL_NUM_THREADS`（`torchrun` 在 `nproc_per_node > 1` 且没设这个变量时，会默认设成 1 并打印警告 **[文档]**）。
+- **CPU 算子线程：** 每个训练进程都有自己的线程设置，配置与实测见第五章 §4。
+
 **（3）Gloo 的能力边界。** PyTorch 2.2 文档里 Gloo 的支持情况是：CPU 张量支持 send / recv、broadcast、all_reduce、reduce、all_gather、gather、scatter、barrier，**不支持** reduce_scatter 与 all_to_all；GPU 张量只支持 broadcast 和 all_reduce。
 
 **（4）GPU 训练通常不用 Gloo。** 主要有两个原因：a.原语限制；b.GPU 张量走 Gloo 通常要经过“GPU 显存 → CPU 内存 → 同步归约 → 写回显存”的路径，带宽损耗和延迟都明显高于 NCCL。所以在 GPU 集群里，Gloo 一般只用于**轻量的控制面通信**：同步评估指标、检查点保存前协调状态，或者用 `dist.new_group(backend="gloo")` 建一个独立的监控组——比如 `monitored_barrier`（只有 Gloo 后端支持）可以报告到底是哪个 rank 没到，是排查 hang 的好工具。**[文档]**
@@ -297,8 +298,26 @@ CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 torchrun --standalon
 | 跨机建连超时                                                          | 多网卡机器上 NCCL 选错了网口（如管理网口、docker 网桥）                                                                                                                                                                                                                                         | `NCCL_SOCKET_IFNAME=eth0`（换成实际的高速网口）显式指定            |
 | 报 “Expected to have finished reduction in the prior iteration…” | 有参数没参与 loss                                                                                                                                                                                                                                                                | 检查模型的条件分支；必要时 `find_unused_parameters=True`         |
 | 全体卡住、没有报错                                                       | 某个 rank 少跑了一次集合操作、崩溃或被冻结                                                                                                                                                                                                                                                   | 见第三章 §2（3）；设超时与外部守护；用 Gloo 的 `monitored_barrier` 定位 |
-| CPU DDP 越加进程越慢                                                  | 每进程线程数默认等于核数，严重超订                                                                                                                                                                                                                                                          | `OMP_NUM_THREADS=1`，进程数 × 线程数不超过 CPU 配额             |
+| CPU DDP 越加进程越慢 | 各进程的算子线程合计超过 CPU 预算 | 按第五章 §4 限制每进程的算子线程数 |
 | 跨机比单机还慢                                                         | 梯度大、跨机带宽小，通信藏不住（见 <a href="https://trin9.github.io/communication/collective-communication/#%E4%BA%8C%E4%BB%A3%E4%BB%B7%E6%A8%A1%E5%9E%8B%E6%90%AC%E4%B8%80%E6%AC%A1%E8%A6%81%E5%A4%9A%E4%B9%85busbw-%E6%80%8E%E4%B9%88%E8%AF%BB">集合通信笔记 §二</a>） | 梯度累积、fp16 压缩，或者不要跨机                                 |
+
+### 4. CPU DDP 的线程超订
+
+CPU DDP 的每个进程都有自己的算子线程设置。如果各进程都按整台机器的核数开线程，同时可运行的 CPU 线程总数就可能超过可用核数或容器的 CPU 配额，这叫**线程超订**（oversubscription）。即使各进程已能各自执行 Python 代码，算子线程仍会竞争同一份 CPU 预算。
+
+**为什么有时会慢几十倍**
+
+1. **CPU 配额可能在周期内提前用光。** 以 100 ms 周期、20 核配额为例，一周期可用 2,000 ms 的 CPU 时间。如果亲和性和宿主机都允许 80 个线程同时持续运行，约 25 ms 就会耗尽配额，之后线程可能被限流到下个周期。可在 cgroup 的 `cpu.stat` 中查看 `nr_throttled` 和累计限流时间。[Linux 内核的 CFS 配额说明](https://www.kernel.org/doc/html/v5.15/scheduler/sched-bwc.html)
+2. **算子要等最慢的线程。** 并行算子要等各线程的子任务完成。某个线程被调度出去时，其他线程也可能在同步点等它。OpenMP 运行时如果让等待线程先自旋，这段等待还会消耗 CPU 配额。
+3. **线程切换增加开销。** 线程越多，调度开销越大，线程恢复运行时也可能需要重新把数据读进缓存。
+
+**怎么配置**
+
+- 把 `本机训练进程数 × 每进程算子线程数 ≤ 可用 CPU 预算` 当作初始配置，预算取 CPU 亲和性允许的核数和容器配额中的较小值，并给数据加载等其他并发工作留出余量。每进程从 1 个算子线程开始，再按端到端耗时调大。[PyTorch 多进程指南](https://docs.pytorch.org/docs/stable/notes/multiprocessing.html)
+- 用 `mp.Process` 或 `mp.spawn` 时，可以在启动前同时设 `OMP_NUM_THREADS=1` 和 `MKL_NUM_THREADS=1`，也可以在每个 worker 开始计算前调用 `torch.set_num_threads(1)`。对 PyTorch 算子内并行，`torch.set_num_threads` 优先于环境变量，`MKL_NUM_THREADS` 优先于 `OMP_NUM_THREADS`。自建的 C++ 仿真线程池需要单独配置。[PyTorch 线程设置说明](https://android.googlesource.com/platform/external/pytorch/%2B/HEAD/docs/source/notes/cpu_threading_torchscript_inference.rst)
+- PyTorch 2.2 的 `torchrun` 在每节点启动多个进程、且未设 `OMP_NUM_THREADS` 时，会把它设为 1 并输出提示。启动后仍要核对实际的线程数，例如在每个 worker 里查看 `torch.get_num_threads()`。[PyTorch 2.2 启动器源码](https://github.com/pytorch/pytorch/blob/v2.2.0/torch/distributed/run.py)
+
+
 
 ---
 
