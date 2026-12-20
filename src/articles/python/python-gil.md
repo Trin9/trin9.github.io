@@ -308,3 +308,15 @@ PPO 这类算法每轮先收集一批轨迹（反复调用 `env.step`），再�
 - **不要在原生线程里回调 Python。**
 - **健康检查不要和业务请求排同一个队。**
 - **说“GIL 排队”之前要有证据**：用分段计时、线程池埋点或 `py-spy` 看一眼，否则只能写成推断。
+
+---
+
+## 参考与延伸阅读
+
+- **Python 文档：** [术语表：global interpreter lock](https://docs.python.org/3/glossary.html)；[threading](https://docs.python.org/3/library/threading.html)；[sys.setswitchinterval](https://docs.python.org/3/library/sys.html#sys.setswitchinterval)；[ctypes](https://docs.python.org/3/library/ctypes.html)；[C API：线程状态与 GIL](https://docs.python.org/3/c-api/threads.html)；[multiprocessing](https://docs.python.org/3/library/multiprocessing.html)；[dis](https://docs.python.org/3/library/dis.html)。
+- **子解释器与自由线程：** [PEP 684](https://peps.python.org/pep-0684/)；[PEP 734](https://peps.python.org/pep-0734/)；[PEP 703](https://peps.python.org/pep-0703/)；[PEP 779](https://peps.python.org/pep-0779/)；[自由线程 HOWTO](https://docs.python.org/3/howto/free-threading-python.html)；[Python 3.14 新特性](https://docs.python.org/3/whatsnew/3.14.html)。
+- **PyTorch：** [CUDA semantics：DDP 与 DataParallel](https://docs.pytorch.org/docs/2.2/notes/cuda.html)；[torch.utils.data：多进程加载](https://docs.pytorch.org/docs/2.2/data.html)。
+- **服务、探针与网关：** [Gunicorn 设计说明](https://gunicorn.org/design/)；[Kubernetes：配置存活、就绪和启动探针](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)；[Envoy 访问日志的响应标志](https://www.envoyproxy.io/docs/envoy/latest/configuration/observability/access_log/usage)。
+- **强化学习：** [Gymnasium 向量化环境](https://gymnasium.farama.org/api/vector/)；[Stable-Baselines3 向量化环境](https://stable-baselines3.readthedocs.io/en/master/guide/vec_envs.html)；[EnvPool](https://github.com/sail-sg/envpool)；[IMPALA](https://arxiv.org/abs/1802.01561)；[SEED RL](https://arxiv.org/abs/1910.06591)。
+- **排查工具：** [py-spy](https://github.com/benfred/py-spy)。
+- **相关笔记：** <a href="https://trin9.github.io/inference/onnx-and-onnx-runtime/">ONNX 笔记</a>。
