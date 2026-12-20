@@ -6,7 +6,6 @@ description: 从一个可以手算的线性模型出发，理解自动微分、�
 tags:
   - PyTorch
   - Autograd
-  - 计算图
   - ONNX
 sourceId: 07a4060ac970a12c6f880daa3761f365ddcb9f85e96ea0783f620580aa487a09
 ---
