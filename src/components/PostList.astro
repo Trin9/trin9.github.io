@@ -6,10 +6,7 @@ import TopicSwitch from "./TopicSwitch.astro"
 const { posts, title, collection } = Astro.props
 ---
 <div class="feed-controls" data-controls hidden>
-  <label class="search-field">
-    <span>Search posts</span>
-    <input type="search" placeholder="Title, summary, or tag" autocomplete="off" />
-  </label>
+  <input class="search-field" type="search" aria-label="Search posts" placeholder="Title, summary, or tag" autocomplete="off" />
 </div>
 <header class="feed-heading">
   <TopicSwitch title={title} collection={collection} />

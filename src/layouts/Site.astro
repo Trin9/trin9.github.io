@@ -25,7 +25,7 @@ const { title, description, feed = false, hasArticleNav = false, collection = de
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="masthead">
       <div class:list={["frame", "header-inner", { "with-collections": feed }]}>
-        <a class="brand" href={href()}>{config.title}</a>
+        {!feed && <a class="brand" href={href()}>{config.title}</a>}
         {feed && <CollectionNav collection={collection} />}
         <nav class="site-nav" aria-label="Main navigation">
           <button class="theme-toggle" type="button" aria-label="Light theme" aria-pressed="false" hidden>
@@ -39,12 +39,11 @@ const { title, description, feed = false, hasArticleNav = false, collection = de
     {feed ? (
       <post-filter class="frame feed-grid">
         <aside class="category-aside">
-          <h2 class="sidebar-heading">Topics</h2>
           <CategoryNav collection={collection} />
         </aside>
         <main id="main" tabindex="-1" class="feed-main">
           <details class="compact-categories">
-            <summary>Topics</summary>
+            <summary aria-label="Browse topics" title="Browse topics"><span aria-hidden="true">☰</span></summary>
             <CategoryNav collection={collection} />
           </details>
           <slot />

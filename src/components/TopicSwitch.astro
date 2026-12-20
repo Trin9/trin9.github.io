@@ -23,10 +23,10 @@ function topicLabel(path: string) {
   <>
     <h1 class="visually-hidden">{title}</h1>
     <details class="topic-switch" data-topic-switch>
-      <summary>{title}</summary>
+      <summary>{atCollection ? "All" : title}</summary>
       <nav class="topic-menu" aria-label="Switch topic">
         <ul class="section-links">
-          <li><a href={home} aria-current={atCollection ? "page" : undefined}>{collection ? titleFor(collection) : "All Posts"}</a></li>
+          <li><a href={home} aria-current={atCollection ? "page" : undefined}>All</a></li>
           {topics.map(path => (
             <li><a href={href(path)} aria-current={current === href(path) ? "page" : undefined}>{topicLabel(path)}</a></li>
           ))}
