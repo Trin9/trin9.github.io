@@ -4,8 +4,6 @@ date: 2026-12-10
 description: 解析 vLLM V1 的 KV Cache 块分配、前缀复用、引用计数和 GPU 映射。
 tags:
   - vllm
-  - source-code
-  - kv-cache
 sourceId: cccad40d7dc156e128815259f6623d515618b4f472ce42b75cdb43f22ab8c25b
 ---
 
