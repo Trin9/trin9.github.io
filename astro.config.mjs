@@ -35,6 +35,9 @@ export default defineConfig({
   site: url.origin,
   base: url.pathname,
   trailingSlash: "always",
+  redirects: {
+    "/kubernetes/controllers-in-practice": "/kubernetes/",
+  },
   markdown: {
     processor: satteri({
       features: { math: true },
