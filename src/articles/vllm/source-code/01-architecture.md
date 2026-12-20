@@ -4,8 +4,6 @@ date: 2026-12-10
 description: 从推理入口、进程拓扑到 GPU 执行，建立 vLLM V1 的整体架构视图和源码阅读路线。
 tags:
   - vllm
-  - source-code
-  - architecture
 sourceId: a2446eec658539807466b6e9b14b860b9fbf8cf04796ed0f1017f98e513ca0a2
 ---
 
