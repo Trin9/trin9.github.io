@@ -5,9 +5,7 @@ description: 从 KV Cache、调度与前向计算，到投机采样、并行策�
 tags:
   - vllm
   - kv-cache
-  - speculative-decoding
-  - distributed-inference
-sourceId: 3713b1c0d99ea43b59632465ab2567083db5b4dfaab28c719e24ff13251a24a2
+sourceId: 0f879f1405f034f753cb91f3aac8b02876ad4dc463159d7a477f093364a3f2d3
 ---
 
 这篇笔记整理读 vLLM（以 V1 架构为主）文档和源码时最容易卡住的几个问题，按“由底向上、由单机到分布式”的顺序展开：先看显存怎么管，再看调度器怎样把请求凑成一批、一次前向算完，然后是解码加速（投机采样），最后是多卡、多机和高并发。每章开头有一句“本章要点”，只想抓主线的话，先读这些要点就够了。文中的缩写第一次出现时会写出全称，也可以到附录 C 速查。
