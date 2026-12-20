@@ -1,10 +1,9 @@
 ---
-title: 集合通信（Collective Communication）核心要点：原语、代价模型与 Ring / Tree 算法
+title: 集合通信（Collective Communication）：原语、代价模型与 Ring / Tree 算法
 date: 2026-12-11
 description: 梳理集合通信原语、通信代价与带宽口径，并用 NCCL 实测对照 Ring、Tree 和链路表现。
 tags:
   - NCCL
-  - All-Reduce
 sourceId: 81f2ad82434bf14944b6ad3c3bf378b49bfae104dcecb53cef787bd9091c8353
 ---
 
